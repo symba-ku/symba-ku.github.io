@@ -1,0 +1,4 @@
+{%- comment %} 논문 한 줄. include.p = 논문, include.full 이면 저자까지 {% endcomment -%}
+  <li><span class="venue">{{ include.p.venue }}</span>
+    <div><a href="{{ include.p.url }}">{{ include.p.title }}</a>{% if include.p.note %} · <b>{{ include.p.note }}</b>{% endif %}
+    {%- if include.full %}<small>{{ include.p.authors }}</small>{% endif %}</div></li>

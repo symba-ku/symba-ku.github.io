@@ -1,2 +1,9 @@
 {%- assign t = site.data.t[page.lang] -%}
-{% if site.data.modules.publications %}<div class="g"><section class="t s12"><h1 class="h">{{ page.title }}</h1>{% include pubs.html %}<p class="muted">{{ t.equal }}</p></section></div>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}
+{% if site.data.modules.publications %}<div class="g"><section class="t s12"><h1 class="h">{{ page.title }}</h1>{% include pubs.html %}<p class="muted" id="pe">{{ t.equal }}</p></section></div>
+<script>
+// 무한 스크롤: 연도 묶음을 처음 2개만 보여 주고, 끝에 닿을 때마다 다음 연도를 엶. 스크립트가 없으면 전부 보임
+(function(){var ys=[].slice.call(document.querySelectorAll('.yr'),2),s=document.getElementById('pe');
+if(!ys.length||!window.IntersectionObserver)return;
+ys.forEach(function(y){y.hidden=true});
+new IntersectionObserver(function(e,o){if(!e[0].isIntersecting)return;ys.shift().hidden=false;o.unobserve(s);if(ys.length)o.observe(s)},{rootMargin:'200px'}).observe(s)})()
+</script>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}
