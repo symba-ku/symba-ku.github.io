@@ -16,15 +16,16 @@ function link(a,url){
     e.preventDefault();fr.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
 }
 dv.addEventListener('close',function(){fr.src='about:blank';im.removeAttribute('src');dv.className=''});
+function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+name).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows})}
+// '보이기' 체크가 꺼진 칸인지. 체크박스가 없는 빈 칸은 켜진 것으로 봄
+function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
 // 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기. 날짜가 최신인 줄이 위로 옴
 document.querySelectorAll('[data-sheet]').forEach(function(ul){
   if(!SHEET)return hide(ul);
-  fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+ul.dataset.sheet)
-  .then(function(r){return r.text()}).then(function(s){
+  tab(ul.dataset.sheet).then(function(rows){
     var sem=ul.dataset.sheet=='seminars',vis=sem?4:3;
-    // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌. 체크박스가 없는 줄(빈 칸)은 보임
-    var rows=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.reverse().filter(function(r){
-      var v=r.c[vis]&&r.c[vis].v;return r.c[1]&&r.c[1].v&&v!==false&&String(v).toUpperCase()!='FALSE'});
+    // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌
+    rows=rows.reverse().filter(function(r){return r.c[1]&&r.c[1].v&&!off(r.c[vis])});
     // 날짜가 최신인 줄부터. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
     function d(r){return r.c[0]?String(r.c[0].f||r.c[0].v||''):''}
     rows=rows.sort(function(x,y){return d(x)<d(y)?1:d(x)>d(y)?-1:0}).slice(0,6);
@@ -42,30 +43,29 @@ function show(n){cur=(n+pics.length)%pics.length;im.src=thumb(pics[cur].id,2000)
 im.onclick=function(){show(cur+1)};
 dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){show(cur+ +b.dataset.d)}});
 dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1))}});
-// 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진과 글(.md, 첫 줄 "# 제목")
+// 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진
+// 글은 시트의 gallery 탭(폴더 이름, 제목, 글(마크다운), 보이기)에서 폴더 이름이 같은 줄을 읽음. 줄이 없으면 폴더 이름이 제목
 // 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
-var gal=document.getElementById('gal'),API='https://www.googleapis.com/drive/v3/files';
+var gal=document.getElementById('gal'),meta={},API='https://www.googleapis.com/drive/v3/files';
 function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType)&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
-// body 가 참일 때만 글 파일을 내려받음. 구글이 내용 내려받기를 막는 때가 있어(자동 요청 차단) 실패하면 글 없이 보여 줌
-function load(d,body){
+function nm(x){return String(x).normalize('NFC').trim()}
+function load(d){
   return ls("'"+d.id+"' in parents",'name').then(function(fs){
-    var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(d.name.normalize('NFC')),md=fs.filter(function(f){return /\.md$/i.test(f.name)})[0];
-    var p={id:d.id,date:m[1]||'',title:m[2],body:'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0})};
-    if(!md||!body)return p;
-    return fetch(API+'/'+md.id+'?alt=media&key='+KEY).then(function(r){return r.ok?r.text():''}).catch(function(){return ''}).then(function(t){
-      var h=/^\s*#\s+(.+)\n?/.exec(t);if(h){p.title=h[1].trim();t=t.slice(h[0].length)}
-      p.body=t.trim();return p})
-  })
+    var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(nm(d.name)),x=meta[nm(d.name)]||{};
+    return {id:d.id,date:m[1]||'',title:x.title||m[2],body:x.body||'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0})}})
 }
 function pic(id){var i=el('img');i.loading='lazy';i.alt='';i.src=thumb(id,800);return i}
 if(gal){
   if(!KEY||!FOLDER)hide(gal);
-  else ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc').then(function(dirs){
+  // 시트를 못 읽어도 사진은 보여 줌 (제목은 폴더 이름, 글 없음)
+  else Promise.all([ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc'),SHEET?tab('gallery').catch(function(){return []}):[]]).then(function(a){
+    a[1].forEach(function(r){var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});if(c[0])meta[nm(c[0])]={title:c[1],body:c[2],off:off(r.c[3])}});
+    // 폴더 이름이 _ 로 시작하거나 시트에서 '보이기'를 끈 게시물은 숨김
     // ?p= 는 이 갤러리 폴더 안의 폴더일 때만 받음 (남의 Drive 폴더를 이 사이트에 띄우지 못하게)
-    dirs=dirs.filter(function(d){return d.name[0]!='_'});// 폴더 이름이 _ 로 시작하면 숨김
+    var dirs=a[0].filter(function(d){return d.name[0]!='_'&&!(meta[nm(d.name)]||{}).off});
     var id=gal.dataset.post&&new URLSearchParams(location.search).get('p'),one=dirs.filter(function(d){return d.id==id})[0];
     // 게시물 하나: 날짜, 제목, 글, 사진들
-    if(one)return load(one,true).then(function(p){
+    if(one)return load(one).then(function(p){
       document.getElementById('gd').textContent=p.date;
       document.getElementById('gt').textContent=p.title;
       document.title=p.title+' · symba';
@@ -78,7 +78,6 @@ if(gal){
       document.getElementById('gb').hidden=false;
       document.querySelector('a.lang').href+='?p='+p.id});// 언어를 바꿔도 같은 게시물로
     // 카드 목록
-    // 카드 제목은 폴더 이름 (글 파일은 게시물을 열 때만 받음)
     // shortcut: 카드마다 요청 1번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
     return Promise.all(dirs.slice(0,+gal.dataset.limit).map(function(d){return load(d)})).then(function(posts){
       posts=posts.filter(function(p){return p.imgs.length});
