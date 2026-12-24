@@ -97,10 +97,10 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 
 /* ── 좁은 화면 ── */
 @media(max-width:900px){
-  /* 메뉴가 넘치면 줄바꿈 대신 옆으로 밀어서 봄 */
-  nav{padding:12px;flex-wrap:nowrap}
-  nav>a{flex:none}
-  .links{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;min-width:0;gap:24px;padding:6px 4px;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+  /* 로고는 작게 윗줄, 메뉴는 아랫줄. 메뉴가 넘치면 그 줄만 옆으로 밀고 오른쪽 끝을 흐리게 */
+  nav{padding:10px 12px 8px;gap:6px}
+  nav>a img{height:30px;width:auto}
+  .links{flex:0 0 100%;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:6px 36px 6px 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}.links::-webkit-scrollbar{display:none}
   .th{margin:0;flex:none}
   .t{scroll-margin-top:110px}
   .s4,.s5,.s6,.s7{grid-column:span 12}
