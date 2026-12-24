@@ -16,7 +16,8 @@
 <link rel="apple-touch-icon" href="{{ '/assets/logo/symba-app-icon-180.png' | relative_url }}">
 <script>/* 저장된 선택이 없으면 시스템 설정을 따름 */(function(){var s=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))})()</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+{%- comment %} ?v= 는 올릴 때마다 바뀜: 브라우저가 옛 스타일을 기억하고 있다가 새 페이지와 어긋나는 일을 막음 {% endcomment %}
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
 <body>
 <nav>
