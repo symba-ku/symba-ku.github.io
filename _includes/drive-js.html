@@ -49,44 +49,61 @@ dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'|
 var gal=document.getElementById('gal'),meta={},API='https://www.googleapis.com/drive/v3/files';
 function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType)&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
 function nm(x){return String(x).normalize('NFC').trim()}
-function load(d){
-  return ls("'"+d.id+"' in parents",'name').then(function(fs){
+function load(d,pre){
+  return (pre||ls("'"+d.id+"' in parents",'name')).then(function(fs){
     var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(nm(d.name)),x=meta[nm(d.name)]||{};
-    return {id:d.id,date:m[1]||'',title:x.title||m[2],body:x.body||'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0})}})
+    return {id:d.id,date:m[1]||'',title:x.title||m[2],body:x.body||'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0}).map(function(f){return {id:f.id}})}})
 }
 function pic(id){var i=el('img');i.loading='lazy';i.alt='';i.src=thumb(id,800);return i}
+// 받은 결과를 화면에 그림. v 는 {post:게시물} 또는 {posts:[카드들]}, 보여 줄 것이 없으면 null
+function draw(v){
+  gal.textContent='';gal.closest('section').hidden=!v;
+  if(!v)return;
+  var p=v.post;
+  if(p){// 게시물 하나: 날짜, 제목, 글, 사진들
+    document.getElementById('gd').textContent=p.date;
+    document.getElementById('gt').textContent=p.title;
+    document.title=p.title+' · symba';
+    var gm=document.getElementById('gm');
+    if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
+    pics=p.imgs;
+    p.imgs.forEach(function(f,n){
+      var a=el('a');a.href='#';a.onclick=function(e){e.preventDefault();show(n)};
+      a.append(pic(f.id));gal.append(a)});
+    document.getElementById('gb').hidden=false;
+    var l=document.querySelector('a.lang');if(l.href.indexOf('?')<0)l.href+='?p='+p.id;// 언어를 바꿔도 같은 게시물로
+  }else v.posts.forEach(function(p){
+    var a=el('a','','gc');a.href=gal.dataset.page+'?p='+p.id;
+    a.append(pic(p.imgs[0].id),el('b',p.title),el('small',p.date+(p.imgs.length>1?' · '+p.imgs.length:'')));gal.append(a)});
+}
 if(gal){
   if(!KEY||!FOLDER)hide(gal);
-  // 시트를 못 읽어도 사진은 보여 줌 (제목은 폴더 이름, 글 없음)
-  else Promise.all([ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc'),SHEET?tab('gallery').catch(function(){return []}):[]]).then(function(a){
-    a[1].forEach(function(r){var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});if(c[0])meta[nm(c[0])]={title:c[1],body:c[2],off:off(r.c[3])}});
-    // 폴더 이름이 _ 로 시작하거나 시트에서 '보이기'를 끈 게시물은 숨김
-    // ?p= 는 이 갤러리 폴더 안의 폴더일 때만 받음 (남의 Drive 폴더를 이 사이트에 띄우지 못하게)
-    var dirs=a[0].filter(function(d){return d.name[0]!='_'&&!(meta[nm(d.name)]||{}).off});
-    var id=gal.dataset.post&&new URLSearchParams(location.search).get('p'),one=dirs.filter(function(d){return d.id==id})[0];
-    // 게시물 하나: 날짜, 제목, 글, 사진들
-    if(one)return load(one).then(function(p){
-      document.getElementById('gd').textContent=p.date;
-      document.getElementById('gt').textContent=p.title;
-      document.title=p.title+' · symba';
-      var gm=document.getElementById('gm');
-      if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
-      pics=p.imgs;
-      p.imgs.forEach(function(f,n){
-        var a=el('a');a.href='#';a.onclick=function(e){e.preventDefault();show(n)};
-        a.append(pic(f.id));gal.append(a)});
-      document.getElementById('gb').hidden=false;
-      document.querySelector('a.lang').href+='?p='+p.id});// 언어를 바꿔도 같은 게시물로
-    // 카드 목록
-    // shortcut: 카드마다 요청 1번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
-    return Promise.all(dirs.slice(0,+gal.dataset.limit).map(function(d){return load(d)})).then(function(posts){
-      posts=posts.filter(function(p){return p.imgs.length});
-      if(!posts.length)return hide(gal);
-      posts.forEach(function(p){
-        var a=el('a','','gc');a.href=gal.dataset.page+'?p='+p.id;
-        if(p.imgs[0])a.append(pic(p.imgs[0].id));
-        a.append(el('b',p.title),el('small',p.date+(p.imgs.length>1?' · '+p.imgs.length:'')));gal.append(a)})})
-  }).catch(function(){hide(gal)});
+  else{
+    var id=gal.dataset.post&&new URLSearchParams(location.search).get('p');if(!/^[\w-]+$/.test(id))id='';
+    // 지난번에 받은 결과를 먼저 그리고, 새로 받은 것이 다르면 바꿔 그림. 처음이면 회색 자리 칸
+    var k='gal:'+(id||gal.dataset.limit),old='';
+    try{old=localStorage.getItem(k)||'';if(old)draw(JSON.parse(old))}catch(e){old=''}
+    if(!old)for(var n=0;n<3;n++)gal.append(el('i','','ph'));
+    // 게시물 페이지는 폴더 목록을 기다리지 않고 사진 목록을 같이 물어봄. 그리는 것은 아래 확인을 통과한 뒤
+    var pre=id&&ls("'"+id+"' in parents",'name');if(pre)pre.catch(function(){});
+    // 시트를 못 읽어도 사진은 보여 줌 (제목은 폴더 이름, 글 없음)
+    Promise.all([ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc'),SHEET?tab('gallery').catch(function(){return []}):[]]).then(function(a){
+      a[1].forEach(function(r){var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});if(c[0])meta[nm(c[0])]={title:c[1],body:c[2],off:off(r.c[3])}});
+      // 폴더 이름이 _ 로 시작하거나 시트에서 '보이기'를 끈 게시물은 숨김
+      // ?p= 는 이 갤러리 폴더 안의 폴더일 때만 받음 (남의 Drive 폴더를 이 사이트에 띄우지 못하게)
+      var dirs=a[0].filter(function(d){return d.name[0]!='_'&&!(meta[nm(d.name)]||{}).off});
+      var one=dirs.filter(function(d){return d.id==id})[0];
+      if(one)return load(one,pre).then(function(p){return {post:p}});
+      // shortcut: 카드마다 요청 1번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
+      return Promise.all(dirs.slice(0,+gal.dataset.limit).map(function(d){return load(d)})).then(function(posts){
+        posts=posts.filter(function(p){return p.imgs.length});
+        return posts.length?{posts:posts}:null})
+    }).then(function(v){
+      var s=JSON.stringify(v);
+      if(s!=old)draw(v);
+      try{localStorage.setItem(k,s)}catch(e){}
+    }).catch(function(){if(!old)hide(gal)});// 못 받으면 지난번 것을 그대로 둠
+  }
 }
 })();
 </script>
