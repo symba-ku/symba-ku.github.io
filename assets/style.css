@@ -28,8 +28,8 @@ nav img{display:block}
 .lang{color:color-mix(in srgb,var(--ink) 72%,var(--bg))}/* --muted 보다 조금 진하게 (글자 대비 4.5:1 이상) */
 .th{all:unset;display:grid;place-items:center;width:34px;height:34px;margin:-6px -8px -6px -14px;border-radius:99px;cursor:pointer}.th:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.th:focus-visible{outline:2px solid var(--red)}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:40px 12px 0;font-size:15px;color:var(--muted)}
-/* 로고는 먹색 선이라 어두운 화면에서는 밝기만 뒤집음 (색상은 유지) */
-.dark nav img,.dark footer img{filter:invert(1) hue-rotate(180deg)}
+/* 로고는 밝은 바탕용(.lt)과 어두운 바탕용(.dk) 공식 파일을 둘 다 넣고 화면에 맞는 쪽만 보임 */
+img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 
 /* ── 칸 (12열 격자) ── */
 .g{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}

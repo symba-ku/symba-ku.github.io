@@ -21,7 +21,7 @@
 </head>
 <body>
 <nav>
-  <a href="{{ t.home | relative_url }}"><img src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40"></a>
+  <a href="{{ t.home | relative_url }}"><img class="lt" src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40"><img class="dk" src="{{ '/assets/logo/symba-symbol-wordmark-on-dark.svg' | relative_url }}" alt="symba" height="40"></a>
   <div class="links">
     {%- assign m = site.data.modules %}
     {% if m.research %}<a href="{{ t.home | relative_url }}#research">{{ t.nav[0] }}</a>{% endif %}
@@ -43,7 +43,7 @@ addEventListener('load',function(){var e=document.getElementById(location.hash.s
 {{ content }}
 </main>
 <footer>
-  <img src="{{ '/assets/logo/symba-lab-right.svg' | relative_url }}" alt="symba, Symbiotic AI Lab, Konkuk University" height="38">
+  <img class="lt" src="{{ '/assets/logo/symba-lab-right.svg' | relative_url }}" alt="symba, Symbiotic AI Lab, Konkuk University" height="38"><img class="dk" src="{{ '/assets/logo/symba-lab-right-on-dark.svg' | relative_url }}" alt="symba, Symbiotic AI Lab, Konkuk University" height="38">
 </footer>
 </body>
 </html>
