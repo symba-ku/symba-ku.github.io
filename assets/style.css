@@ -85,7 +85,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .gal.h3{grid-template-columns:repeat(3,1fr)}/* 홈의 최신 3개 */
 .gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
 .gal a{cursor:zoom-in}
-.gal .ph{aspect-ratio:4/3;border-radius:16px;background:var(--line)}/* 사진을 기다리는 동안의 자리 칸 */
+.gal .ph{display:block;aspect-ratio:4/3;border-radius:16px;background:var(--line)}/* 사진을 기다리는 동안의 자리 칸 */
 @media(prefers-reduced-motion:no-preference){.gal .ph{animation:ph 1.2s ease-in-out infinite alternate}}
 @keyframes ph{to{opacity:.4}}
 .gal a.gc{cursor:pointer}.gal b{display:block;margin-top:10px;font-size:17px;font-weight:500}.gal small{font-size:13px;color:var(--muted)}

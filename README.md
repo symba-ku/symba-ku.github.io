@@ -12,7 +12,7 @@ The Drive items live in one folder and are shared as "anyone with the link".
   A Drive or Docs link opens in a preview window on the page.
 - **Visible** is a checkbox. A new row stays hidden until it is ticked. Rows are sorted by date, newest 6 shown.
 - **Gallery**: one sub-folder of the gallery folder is one post.
-  - Folder name: `2026-12-25 Title`. Newest date first.
+  - Folder name: `2026-12-25 Title`. Newest date first. The gallery page shows 9 posts, then a More button (`data-limit` in `_includes/gallery.html`).
   - Put photos in it (shown in file-name order; the first one is the cover).
   - Optional title and text: a row in the `gallery` tab of the sheet: folder name (exactly as in Drive), title, text (Markdown), visible.
     Without a row the folder name is the title. Text files inside the folder are not read.
