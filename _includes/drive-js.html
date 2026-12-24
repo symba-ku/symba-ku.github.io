@@ -1,5 +1,5 @@
 {%- comment %} 소식·세미나(Google 시트)와 갤러리(Drive 폴더)를 읽어 채우는 스크립트 + 크게 보기 창. ID는 _config.yml {% endcomment -%}
-<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button></dialog>
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button><button class="x" aria-label="close">×</button><span class="ct"></span></dialog>
 {%- if include.post %}
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 {%- endif %}
@@ -19,6 +19,8 @@ dv.addEventListener('close',function(){fr.src='about:blank';im.removeAttribute('
 function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+name).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows})}
 // '보이기' 체크가 꺼진 칸인지. 체크박스가 없는 빈 칸은 켜진 것으로 봄
 function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
+// 날짜 칸을 2026-12-25 로. 시트에서 날짜 서식이면 값이 Date(2026,11,25)(달은 0부터)로, 글자면 쓴 그대로 옴
+function day(c){if(!c)return '';var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v);return m?m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2):String(c.f||c.v||'')}
 // 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기. 날짜가 최신인 줄이 위로 옴
 document.querySelectorAll('[data-sheet]').forEach(function(ul){
   if(!SHEET)return hide(ul);
@@ -27,19 +29,19 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
     // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌
     rows=rows.reverse().filter(function(r){return r.c[1]&&r.c[1].v&&!off(r.c[vis])});
     // 날짜가 최신인 줄부터. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
-    function d(r){return r.c[0]?String(r.c[0].f||r.c[0].v||''):''}
-    rows=rows.sort(function(x,y){return d(x)<d(y)?1:d(x)>d(y)?-1:0}).slice(0,6);
+    rows=rows.sort(function(x,y){var a=day(x.c[0]),b=day(y.c[0]);return a<b?1:a>b?-1:0}).slice(0,6);
     if(!rows.length)return hide(ul);
     rows.forEach(function(r){
       var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});
       var li=el('li'),d=el('div'),a=el('a',c[1]);
       link(a,c[sem?3:2]);d.append(a);if(sem&&c[2])d.append(el('small',c[2]));
-      li.append(el('span',c[0],'venue'),d);ul.append(li)})
+      li.append(el('span',day(r.c[0]),'venue'),d);ul.append(li)})
   }).catch(function(){hide(ul)});
 });
 // 사진은 Drive 뷰어 대신 사진만 크게 띄움. 사진·버튼·화살표 키로 넘김
 function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
-function show(n){cur=(n+pics.length)%pics.length;im.src=thumb(pics[cur].id,2000);dv.className='img';if(!dv.open)dv.showModal()}
+function show(n){cur=(n+pics.length)%pics.length;im.src=thumb(pics[cur].id,2000);dv.querySelector('.ct').textContent=(cur+1)+' / '+pics.length;dv.className='img';if(!dv.open)dv.showModal()}
+dv.querySelector('.x').onclick=function(){dv.close()};
 im.onclick=function(){show(cur+1)};
 dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){show(cur+ +b.dataset.d)}});
 dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1))}});
@@ -47,21 +49,23 @@ dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'|
 // 글은 시트의 gallery 탭(폴더 이름, 제목, 글(마크다운), 보이기)에서 폴더 이름이 같은 줄을 읽음. 줄이 없으면 폴더 이름이 제목
 // 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
 var gal=document.getElementById('gal'),meta={},dirsP,next,mb,API='https://www.googleapis.com/drive/v3/files';
-function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType)&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
+function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType,imageMediaMetadata(width,height))&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
 function nm(x){return String(x).normalize('NFC').trim()}
 function load(d,pre){
   return (pre||ls("'"+d.id+"' in parents",'name')).then(function(fs){
     var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(nm(d.name)),x=meta[nm(d.name)]||{};
-    return {id:d.id,date:m[1]||'',title:x.title||m[2],body:x.body||'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0}).map(function(f){return {id:f.id}})}})
+    return {id:d.id,date:m[1]||'',title:x.title||m[2],body:x.body||'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0}).map(function(f){var s=f.imageMediaMetadata||{};return {id:f.id,w:s.width,h:s.height}})}})
 }
-function pic(id){var i=el('img');i.loading='lazy';i.alt='';i.src=thumb(id,800);return i}
+// 사진 크기를 알면 넣어 둠 (게시물에서는 원래 비율대로 자리를 잡음)
+function pic(f){var i=el('img');i.loading='lazy';i.alt='';if(f.w){i.width=f.w;i.height=f.h}i.src=thumb(f.id,800);return i}
 function card(p){
   var a=el('a','','gc');a.href=gal.dataset.page+'?p='+p.id;
-  a.append(pic(p.imgs[0].id),el('b',p.title),el('small',p.date+(p.imgs.length>1?' · '+p.imgs.length:'')));gal.append(a)}
+  var f=p.imgs[0],i=pic(f);if(f.h>f.w*1.2)i.className='tall';// 세로로 긴 표지는 자르지 않고 통째로
+  a.append(i,el('b',p.title),el('small',p.date+(p.imgs.length>1?' · '+p.imgs.length:'')));gal.append(a)}
 function withPics(posts){return posts.filter(function(p){return p.imgs.length})}
 // 받은 결과를 화면에 그림. v 는 {post:게시물} 또는 {posts:[카드들],more:더 있는지}, 보여 줄 것이 없으면 null
 function draw(v){
-  gal.textContent='';gal.closest('section').hidden=!v;if(mb)mb.remove();mb=null;
+  gal.textContent='';gal.closest('section').hidden=!v;if(mb)mb.remove();mb=null;gal.classList.toggle('post',!!(v&&v.post));
   if(!v)return;
   var p=v.post;
   if(p){// 게시물 하나: 날짜, 제목, 글, 사진들
@@ -72,9 +76,9 @@ function draw(v){
     if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
     pics=p.imgs;
     p.imgs.forEach(function(f,n){
-      var a=el('a');a.href='#';a.onclick=function(e){e.preventDefault();show(n)};
-      a.append(pic(f.id));gal.append(a)});
-    document.getElementById('gb').hidden=false;
+      var a=el('a');a.href='#';a.setAttribute('aria-label',p.title+' '+(n+1)+' / '+p.imgs.length);a.onclick=function(e){e.preventDefault();show(n)};
+      a.append(pic(f));gal.append(a)});
+    document.querySelectorAll('.gb').forEach(function(b){b.hidden=false});
     var l=document.querySelector('a.lang');if(l.href.indexOf('?')<0)l.href+='?p='+p.id;// 언어를 바꿔도 같은 게시물로
   }else{
     v.posts.forEach(card);next=+gal.dataset.limit;

@@ -7,7 +7,6 @@
 /* ── 바탕 ── */
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth}
 body{font-family:Outfit,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-weight:300;line-height:1.5;word-break:keep-all;max-width:1440px;margin:0 auto;padding:0 clamp(16px,2.8vw,40px) 40px;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
@@ -25,8 +24,8 @@ h2{font-size:28px;font-weight:500;margin:56px 0 10px}
 nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:20px 12px;position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 nav img{display:block}
 .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 32px;font-weight:400}
-.links a:hover{text-decoration:underline;text-underline-offset:6px}
-.lang{color:var(--muted)}
+.links a:hover,.links a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.lang{color:color-mix(in srgb,var(--ink) 72%,var(--bg))}/* --muted 보다 조금 진하게 (글자 대비 4.5:1 이상) */
 .th{all:unset;display:grid;place-items:center;width:34px;height:34px;margin:-6px -8px -6px -14px;border-radius:99px;cursor:pointer}.th:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.th:focus-visible{outline:2px solid var(--red)}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:40px 12px 0;font-size:15px;color:var(--muted)}
 /* 로고는 먹색 선이라 어두운 화면에서는 밝기만 뒤집음 (색상은 유지) */
@@ -71,6 +70,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 /* ── 목록 (논문 · 소식 · 세미나) ── */
 .pubs{list-style:none;padding:0;margin:14px 0 4px}
 .pubs li{display:flex;gap:20px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line);font-size:17px;font-weight:400}
+.pubs a{padding:6px 0}/* 누르는 영역만 키움 (글줄 높이는 그대로) */
 .pubs a:hover{text-decoration:underline;text-underline-offset:3px}
 .pubs b{font-weight:600}
 .pubs small{display:block;font-size:15px;font-weight:300;color:var(--muted);margin-top:2px}
@@ -82,9 +82,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .av{width:72px;height:72px;border-radius:50%;background:#1D252D;display:grid;place-items:center;flex:none}.av img{width:52px}
 
 /* ── 갤러리: 카드 · 사진 격자 · 게시물 글 ── */
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px;align-items:start}
 .gal.h3{grid-template-columns:repeat(3,1fr)}/* 홈의 최신 3개 */
-.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
+.gal img{display:block;width:100%;height:auto;border-radius:16px;outline:1px solid var(--line);outline-offset:-1px}
+/* 카드 표지는 4:3 으로 자르고(세로로 긴 사진 .tall 은 통째로), 게시물(.post) 안의 사진은 원래 비율 그대로 */
+.gal:not(.post) img{aspect-ratio:4/3;object-fit:cover}.gal img.tall{object-fit:contain;background:var(--bg)}
+a.gb.cap{display:inline-block;margin-bottom:12px}
 .gal a{cursor:zoom-in}
 .gal .ph{display:block;aspect-ratio:4/3;border-radius:16px;background:var(--line)}/* 사진을 기다리는 동안의 자리 칸 */
 @media(prefers-reduced-motion:no-preference){.gal .ph{animation:ph 1.2s ease-in-out infinite alternate}}
@@ -94,10 +97,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 
 /* ── 크게 보기 창: 기본은 Drive 미리보기(iframe), .img 일 때는 사진 한 장 ── */
 #dv{width:min(1000px,92vw);height:82vh;margin:auto;padding:0;border:0;border-radius:20px;overflow:hidden;outline:0}#dv::backdrop{background:rgba(8,11,14,.78)}#dv iframe{width:100%;height:100%;border:0}
-#dv img,#dv .nv,#dv.img iframe{display:none}
+#dv img,#dv .nv,#dv .x,#dv .ct,#dv.img iframe{display:none}
 #dv.img{width:fit-content;height:fit-content;background:none;border-radius:0;overflow:visible}
 #dv.img img{display:block;max-width:84vw;max-height:80vh;border-radius:16px;cursor:pointer}
 #dv.img .nv{display:block;position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:28px;line-height:1;cursor:pointer}#dv .nv:hover{background:rgba(255,255,255,.3)}#dv .nv[data-d="-1"]{left:2vw}#dv .nv[data-d="1"]{right:2vw}
+#dv.img .x{display:block;position:fixed;top:16px;right:16px;width:44px;height:44px;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:1;cursor:pointer}#dv .x:hover{background:rgba(255,255,255,.3)}
+#dv.img .ct{display:block;position:fixed;left:0;right:0;bottom:22px;text-align:center;color:#fff;font-size:14px;font-weight:400;pointer-events:none}
 
 /* ── 좁은 화면 ── */
 @media(max-width:900px){
@@ -108,8 +113,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
   nav>a img{height:30px;width:auto;max-width:none}
   nav.min>a{width:33px}
   /* 메뉴가 넘치면 그 줄만 옆으로 밀고 더 있는 쪽 끝을 넓게 흐림(--l, --r 은 default.html 의 스크립트가 넣음). 가운데 정렬은 양 끝 auto 여백으로 (넘칠 때는 왼쪽부터 보임) */
-  .links{flex:0 0 100%;height:36px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:1px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
+  .links{flex:0 0 100%;height:36px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:clamp(12px,4.2vw,24px);padding:1px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
   .links>:first-child{margin-left:auto}
+  .links a{display:flex;align-items:center;height:34px}/* 누르는 영역 */
   .th{margin:0 auto 0 0;flex:none}
   /* 아래로 내리면 메뉴 줄을 접음(.min 은 default.html 의 스크립트가 붙임). 접힌 높이만큼 아래 여백을 줘서 본문이 튀지 않게 함 */
   nav.min{margin-bottom:36px}
@@ -117,7 +123,13 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
   .t{scroll-margin-top:110px}
   .s4,.s5,.s6,.s7{grid-column:span 12}
   .hero{min-height:0}
-  .gal.h3{grid-template-columns:1fr}
   h2{margin-top:32px}
   .pubs li{flex-direction:column;gap:2px}.venue{width:auto}
+}
+@media(max-width:600px){
+  .gal.h3{grid-template-columns:1fr}
+  .gal.post{grid-template-columns:repeat(2,1fr)}
+  /* 크게 보기: 화살표를 사진 옆이 아니라 아래로 내려 사진을 가리지 않게 */
+  #dv.img img{max-width:94vw;max-height:calc(100vh - 170px)}
+  #dv.img .nv{top:auto;bottom:10px;transform:none}#dv .nv[data-d="-1"]{left:16px}#dv .nv[data-d="1"]{right:16px}
 }
