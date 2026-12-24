@@ -26,30 +26,65 @@ function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+
 function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
 // 날짜 칸을 2026-12-25 로. 시트에서 날짜 서식이면 값이 Date(2026,11,25)(달은 0부터)로, 글자면 쓴 그대로 옴
 function day(c){if(!c)return '';var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v);return m?m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2):String(c.f||c.v||'')}
-// 소식·세미나 목록. 한 줄 = {d:날짜, t:내용, s:발표자, u:링크}. 날짜가 최신인 줄이 위로 옴
-// 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기
+// 글(마크다운)을 n 에 채움. 유튜브 주소만 적힌 줄은 영상으로 바꿈
+function fillmd(n,body){
+  var b=body.replace(/^[ \t]*(https:\/\/\S+)[ \t]*$/gm,function(l,u){var v=yt(u);return v?'<div class="yt"><iframe src="'+ytsrc(v)+'" title="YouTube" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>':l});
+  if(window.marked)n.innerHTML=marked.parse(b);else n.textContent=body}
+// 소식·세미나 목록. 한 줄 = {d:날짜, t:내용, s:발표자, u:링크, b:글, k:주소에 쓰는 이름}. 날짜가 최신인 줄이 위로 옴
+// 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기, 글(마크다운)
 // 세미나는 Drive 폴더(seminar_folder_id)의 파일도 한 줄씩 됨: 파일 이름 "2026-12-25 제목 - 발표자.pdf", _ 로 시작하면 숨김
+// 시트 줄의 자료 링크가 폴더의 파일이면 한 줄로 합침 (그 파일에 글을 붙이는 방법)
 function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType,webViewLink,imageMediaMetadata(width,height))&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
 function nm(x){return String(x).normalize('NFC').trim()}
 function semfile(f){
   var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*?)(?:\s+-\s+(.+))?$/.exec(nm(f.name).replace(/\.(pdf|pptx?|key|docx?|hwpx?|zip)$/i,''));
-  return {d:m[1]||'',t:m[2],s:m[3]||'',u:f.webViewLink}}
-document.querySelectorAll('[data-sheet]').forEach(function(ul){
-  var sem=ul.dataset.sheet=='seminars',vis=sem?4:3;
+  return {d:m[1]||'',t:m[2],s:m[3]||'',u:f.webViewLink,b:'',id:f.id}}
+function items(name){
+  var sem=name=='seminars',vis=sem?4:3;
   // 한쪽을 못 읽어도 다른 쪽은 보여 줌
-  var a=SHEET?tab(ul.dataset.sheet).then(function(rows){
+  var a=SHEET?tab(name).then(function(rows){
     // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
     return rows.reverse().filter(function(r){return r.c[1]&&r.c[1].v&&!off(r.c[vis])}).map(function(r){
       var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});
-      return {d:day(r.c[0]),t:c[1],s:sem?c[2]:'',u:c[sem?3:2]}})}).catch(function(){return []}):[];
+      return {d:day(r.c[0]),t:c[1],s:sem?c[2]:'',u:c[sem?3:2],b:sem&&c[5]||''}})}).catch(function(){return []}):[];
   var b=sem&&KEY&&SEM?ls("'"+SEM+"' in parents and mimeType!='application/vnd.google-apps.folder'",'name%20desc').then(function(fs){
     return fs.filter(function(f){return f.name[0]!='_'}).map(semfile)}).catch(function(){return []}):[];
-  Promise.all([a,b]).then(function(x){
-    var items=x[1].concat(x[0]).sort(function(p,q){return p.d<q.d?1:p.d>q.d?-1:0}).slice(0,6);
-    if(!items.length)return hide(ul);
-    items.forEach(function(i){
+  return Promise.all([a,b]).then(function(x){
+    var files=x[1].filter(function(f){return !x[0].some(function(r){return r.u.indexOf(f.id)>=0})});
+    return files.concat(x[0]).sort(function(p,q){return p.d<q.d?1:p.d>q.d?-1:0}).map(function(i){i.k=nm(i.d+' '+i.t);return i})})
+}
+// 세미나 게시물의 자료 칸: 유튜브는 영상, Drive·Docs 는 미리보기, 그 밖의 주소는 버튼
+function material(box,u,label){
+  var v=yt(u),f=el('iframe'),a=el('a',label+' ↗','btn');
+  if(!/^https:\/\//.test(u))return;
+  a.href=u;a.target='_blank';a.rel='noopener';
+  f.allow='fullscreen; picture-in-picture';f.allowFullscreen=true;f.title=label;
+  if(v){f.src=ytsrc(v);box.className='yt';box.append(f)}
+  else if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(u)){f.src=u.replace(/(\/d\/[\w-]+).*$/,'$1/preview');box.className='doc';box.append(f);box.after(a)}
+  else box.append(a)}
+document.querySelectorAll('[data-sheet]').forEach(function(ul){
+  var page=ul.dataset.page,key=ul.dataset.post&&new URLSearchParams(location.search).get('s');
+  items(ul.dataset.sheet).then(function(all){
+    // 세미나 페이지에서 ?s=이름 이면 그 게시물 하나: 날짜, 제목, 발표자, 글, 자료
+    var one=key&&all.filter(function(i){return i.k==nm(key)})[0];
+    if(one){
+      ul.hidden=true;
+      document.getElementById('sd').textContent=one.d;
+      document.getElementById('st').textContent=one.t;
+      document.getElementById('ss').textContent=one.s;
+      document.title=one.t+' · symba';
+      fillmd(document.getElementById('sm'),one.b);
+      material(document.getElementById('sv'),one.u,ul.dataset.open);
+      document.querySelectorAll('.gb').forEach(function(b){b.hidden=false});
+      var l=document.querySelector('a.lang');if(l.href.indexOf('?')<0)l.href+='?s='+encodeURIComponent(one.k);// 언어를 바꿔도 같은 게시물로
+      return}
+    all=all.slice(0,+ul.dataset.limit||6);
+    if(!all.length)return hide(ul);
+    all.forEach(function(i){
       var li=el('li'),d=el('div'),a=el('a',i.t);
-      link(a,i.u);d.append(a);if(i.s)d.append(el('small',i.s));
+      // 세미나(data-page 가 있음)는 글이나 자료가 있으면 게시물 페이지로, 소식은 링크를 바로 엶
+      if(page){if(i.b||i.u)a.href=page+'?s='+encodeURIComponent(i.k)}else link(a,i.u);
+      d.append(a);if(i.s)d.append(el('small',i.s));
       li.append(el('span',i.d,'venue'),d);ul.append(li)})})
 });
 // 사진 크게 보기는 PhotoSwipe 에 맡김 (밀어서 넘기기·확대·키보드·닫기). 큰 사진이 오기 전에는 격자에서 받은 작은 사진을 보여 줌
@@ -81,9 +116,7 @@ function draw(v){
     document.getElementById('gt').textContent=p.title;
     document.title=p.title+' · symba';
     var gm=document.getElementById('gm');
-    // 유튜브 주소만 적힌 줄은 영상으로 바꿈
-    var body=p.body.replace(/^[ \t]*(https:\/\/\S+)[ \t]*$/gm,function(l,u){var v=yt(u);return v?'<div class="yt"><iframe src="'+ytsrc(v)+'" title="YouTube" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>':l});
-    if(window.marked)gm.innerHTML=marked.parse(body);else gm.textContent=p.body;
+    fillmd(gm,p.body);
     pics=p.imgs;
     p.imgs.forEach(function(f,n){
       var a=el('a');a.href='#';a.setAttribute('aria-label',p.title+' '+(n+1)+' / '+p.imgs.length);a.onclick=function(e){e.preventDefault();show(n)};

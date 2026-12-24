@@ -11,7 +11,9 @@ The Drive items live in one folder and are shared as "anyone with the link".
 - **Seminars**: add a row to the `seminars` tab: date, title, speaker, link to the material, visible.
   A Drive, Docs or YouTube link opens in a window on the page.
   Or drop the file into the seminars folder: a file named `2026-12-25 Title - Speaker.pdf` becomes one row (speaker optional, a leading `_` hides it). Both sources are merged.
-- **YouTube** in a gallery text: a line with only the video address becomes a player.
+  Each seminar with a text or a link gets its own page (`/seminars/?s=…`). Text goes in the sixth column of the `seminars` tab (Markdown).
+  To add a text to a file in the folder, make a row whose link is that file's Drive link; the two are merged.
+- **YouTube** in a gallery or seminar text: a line with only the video address becomes a player.
 - **Visible** is a checkbox. A new row stays hidden until it is ticked. Rows are sorted by date, newest 6 shown.
 - **Gallery**: one sub-folder of the gallery folder is one post.
   - Folder name: `2026-12-25 Title`. Newest date first. The gallery page shows 9 posts, then a More button (`data-limit` in `_includes/gallery.html`).
