@@ -1,9 +1,13 @@
 {%- assign t = site.data.t[page.lang] -%}
+{%- assign m = site.data.modules -%}
+{%- comment %} 칸을 보일지는 _data/modules.yml 에서 정함 {% endcomment -%}
 <div class="g">
-  <section class="t ink s7 hero">
+  <section class="t ink {% if m.lion %}s7{% else %}s12{% endif %} hero">
     <p class="cap">{{ t.cap }}</p>
     <div><h1>{{ t.tagline }}</h1><p class="lead">{{ t.lead }}</p></div>
   </section>
+
+  {%- if m.lion %}
   <div class="t s5 lion">
     {%- comment %} 달마다 계절 사자(달력 그림)로 바뀜. 주소 끝에 ?m=7 을 붙이면 그 달 그림을 미리 봄 {% endcomment %}
     <img id="lion" src="{{ '/assets/logo/symba-symbol-tight.svg' | relative_url }}" alt="">
@@ -14,7 +18,9 @@
       <span class="lg"><img src="{{ '/assets/logo/symba-wordmark.svg' | relative_url }}" alt=""></span>
     </button>
   </div>
+  {%- endif %}
 
+  {%- if m.research %}
   {%- for r in t.research %}
   <section class="t wht s4"{% if forloop.first %} id="research"{% endif %}>
     <p class="cap">{{ t.nav[0] }} 0{{ forloop.index }}</p>
@@ -22,4 +28,36 @@
     <p>{{ r.text }}</p>
   </section>
   {%- endfor %}
+  {%- endif %}
+
+  {%- if m.publications %}
+  <section class="t {% if m.people %}s7{% else %}s12{% endif %}" id="publications">
+    <p class="cap">{{ t.recent }}</p>
+    {% include pubs.html limit=4 %}
+    <a class="btn" href="{{ t.pubs | relative_url }}">{{ t.all }} →</a>
+  </section>
+  {%- endif %}
+
+  {%- if m.people %}
+  <section class="t wht {% if m.publications %}s5{% else %}s12{% endif %}" id="people">
+    <p class="cap">{{ t.people }}</p>
+    {%- for p in site.data.people %}
+    <div class="pi">
+      <span class="av"><img src="{{ '/assets/logo/symba-symbol-on-dark.svg' | relative_url }}" alt=""></span>
+      <div><h2>{% if page.lang == 'ko' and p.name_ko %}{{ p.name_ko }}{% else %}{{ p.name }}{% endif %}</h2>
+      <p>{% if page.lang == 'ko' and p.role_ko %}{{ p.role_ko }}{% else %}{{ p.role }}{% endif %}</p>
+      {%- if p.url %}<p><a class="u" href="{{ p.url }}">{{ p.url | remove: 'https://' }}</a></p>{% endif %}</div>
+    </div>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  {%- if m.join %}
+  <section class="t grn s12" id="join">
+    <p class="cap">{{ t.join_cap }}</p>
+    <p class="big">{{ t.join }}</p>
+    <p>{{ t.join_how }}</p>
+    {%- if site.email %}<a class="btn" href="mailto:{{ site.email }}">{{ t.join_btn }} →</a>{% endif %}
+  </section>
+  {%- endif %}
 </div>

@@ -2,7 +2,16 @@
 en:
   home: /
   other: 한국어
-  nav: [Research]
+  nav: [Research, Publications, People, Join]
+  pubs: /publications/
+  recent: Recent publications
+  all: All publications
+  equal: "* Equal contribution"
+  people: People
+  join_cap: Join
+  join: We are looking for graduate students and undergraduate interns.
+  join_how: If you are interested, email your CV and a few lines about what you would like to work on.
+  join_btn: Email us
   cap: Symbiotic AI Lab · Konkuk University
   tagline: AI that lives<br><em>with</em> people.
   lead: "We study Human-Centered AI at the intersection of NLP, IR, and HCI. Our research examines how AI shapes human cognition and behavior, with the goal of improving models and systems to strengthen human capabilities and support responsible and safe use."
@@ -16,7 +25,16 @@ en:
 ko:
   home: /ko/
   other: English
-  nav: [연구]
+  nav: [연구, 논문, 구성원, 모집]
+  pubs: /ko/publications/
+  recent: 최근 논문
+  all: 논문 전체 보기
+  equal: "* 공동 제1저자"
+  people: 구성원
+  join_cap: 모집
+  join: 함께할 대학원생과 학부 연구생을 찾습니다.
+  join_how: 관심이 있으면 이력서와 하고 싶은 연구를 간단히 적어 메일로 보내 주세요.
+  join_btn: 메일 보내기
   cap: Symbiotic AI Lab · 건국대학교
   tagline: 사람과 <em>함께</em><br>살아가는 AI.
   lead: "자연어처리(NLP), 정보검색(IR), 인간–컴퓨터 상호작용(HCI)에 걸쳐 인간 중심 AI를 연구합니다. AI가 사람의 인지와 행동에 미치는 영향을 살피고, 사람의 역량을 키우면서 책임 있고 안전하게 쓰이도록 모델과 시스템을 개선합니다."

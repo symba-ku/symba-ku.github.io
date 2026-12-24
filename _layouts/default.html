@@ -21,8 +21,12 @@
 <nav>
   <a href="{{ t.home | relative_url }}"><img src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40"></a>
   <div class="links">
-    <a href="{{ t.home | relative_url }}#research">{{ t.nav[0] }}</a>
-    <a class="lang" lang="{% if page.lang == 'ko' %}en{% else %}ko{% endif %}" href="{{ o.home | relative_url }}">{{ t.other }}</a>
+    {%- assign m = site.data.modules %}
+    {% if m.research %}<a href="{{ t.home | relative_url }}#research">{{ t.nav[0] }}</a>{% endif %}
+    {% if m.publications %}<a href="{{ t.pubs | relative_url }}">{{ t.nav[1] }}</a>{% endif %}
+    {% if m.people %}<a href="{{ t.home | relative_url }}#people">{{ t.nav[2] }}</a>{% endif %}
+    {% if m.join %}<a href="{{ t.home | relative_url }}#join">{{ t.nav[3] }}</a>{% endif %}
+    <a class="lang" lang="{% if page.lang == 'ko' %}en{% else %}ko{% endif %}" href="{% if page.pubs and m.publications %}{{ o.pubs | relative_url }}{% else %}{{ o.home | relative_url }}{% endif %}">{{ t.other }}</a>
   </div>
 </nav>
 <main>

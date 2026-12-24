@@ -1,0 +1,40 @@
+# 논문 목록. 새 논문은 맨 위에 한 덩어리를 추가합니다. 홈에는 위에서 4편이 나옵니다.
+# venue는 본회의·Findings·short 구분을 그대로 적습니다.
+- title: "Feeling Right vs. Being Right: How AI Sycophancy Affects Value-Laden Deliberation"
+  authors: Ryu, J., Kim, S., Eun, J., Kim, K., Oh, C., & Suh, B.
+  venue: ACL 2026
+  year: 2026
+  note: Best Paper nominee
+  url: https://aclanthology.org/2026.acl-long.2046/
+- title: "Mine over Yours: How Authorship Biases Evaluation in Generative Information Retrieval"
+  authors: Ryu, J., Kim, K., Kim, S., Eun, J., Oh, C., & Suh, B.
+  venue: SIGIR 2026
+  year: 2026
+  note: Short paper
+  url: https://doi.org/10.1145/3805712.3809948
+- title: "Cinema Multiverse Lounge: Enhancing Film Appreciation via Multi-Agent Conversations"
+  authors: Ryu, J.*, Kim, K.*, Heo, D., Song, H., Oh, C., & Suh, B.
+  venue: CHI 2025
+  year: 2025
+  url: https://dl.acm.org/doi/full/10.1145/3706598.3713641
+- title: "Conversational Argument Search Under Selective Exposure: Strategies for Balanced Perspective Access"
+  authors: Kim, K.*, Ryu, J.*, Heo, D., Song, H., Oh, C., & Suh, B.
+  venue: SIGIR 2025
+  year: 2025
+  note: Short paper
+  url: https://dl.acm.org/doi/abs/10.1145/3726302.3730175
+- title: "Blinded by Context: Unveiling the Halo Effect of MLLM in AI Hiring"
+  authors: Kim, K.*, Ryu, J.*, Jeon, H., & Suh, B.
+  venue: Findings of ACL 2025
+  year: 2025
+  url: https://aclanthology.org/2025.findings-acl.1338/
+- title: "BleacherBot: AI Agent as a Sports Co-Viewing Partner"
+  authors: Kim, K.*, Song, H.*, Ryu, J., Oh, C., & Suh, B.
+  venue: CHI 2025
+  year: 2025
+  url: https://dl.acm.org/doi/10.1145/3706598.3714178
+- title: "Will LLMs Sink or Swim? Exploring Decision-Making Under Pressure"
+  authors: Kim, K., Jeon, H., Ryu, J., & Suh, B.
+  venue: Findings of EMNLP 2024
+  year: 2024
+  url: https://aclanthology.org/2024.findings-emnlp.668/

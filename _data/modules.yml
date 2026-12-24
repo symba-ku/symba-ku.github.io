@@ -1,0 +1,8 @@
+# 칸마다 보이기(true) · 숨기기(false). 고치고 push하면 반영됩니다.
+# 숨겨도 이 저장소는 공개라 파일 내용은 누구나 볼 수 있습니다.
+# 감춰야 하는 내용(이름, 메일 등)은 숨기는 동안 아예 넣지 않습니다.
+lion: true          # 계절 사자 + symbiotic ai → symba
+research: true      # 연구 세 칸
+publications: true  # 최근 논문 칸 + 논문 페이지 (_data/publications.yml)
+people: false       # 구성원 칸 (_data/people.yml)
+join: false         # 모집 칸 (문구는 _data/t.yml, 메일은 _config.yml 의 email)

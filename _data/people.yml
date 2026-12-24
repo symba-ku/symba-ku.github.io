@@ -1,0 +1,7 @@
+# 구성원. 한 사람에 한 덩어리. modules.yml 의 people 을 true 로 바꿔야 보입니다.
+# - name: Hong Gildong
+#   name_ko: 홍길동
+#   role: Ph.D. student
+#   role_ko: 박사과정
+#   url: https://example.com
+[]

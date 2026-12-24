@@ -1,0 +1,9 @@
+{%- comment %} include.limit 이 있으면 그만큼만, 없으면 전부 {% endcomment -%}
+{%- assign n = include.limit | default: 999 -%}
+<ul class="pubs">
+{%- for p in site.data.publications limit: n %}
+  <li><span class="venue">{{ p.venue }}</span>
+    <div><a href="{{ p.url }}">{{ p.title }}</a>{% if p.note %} · <b>{{ p.note }}</b>{% endif %}
+    {%- unless include.limit %}<small>{{ p.authors }}</small>{% endunless %}</div></li>
+{%- endfor %}
+</ul>
