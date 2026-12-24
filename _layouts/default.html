@@ -37,7 +37,7 @@
 var l=n.querySelector('.links');function f(){l.style.setProperty('--l',l.scrollLeft>2?'72px':'0px');l.style.setProperty('--r',l.scrollLeft+l.clientWidth<l.scrollWidth-2?'72px':'0px')}
 l.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f();
 /* 부드러운 스크롤은 다 불러온 뒤에 켬. 처음부터 켜면 다른 페이지에서 #research 로 올 때 불러오는 도중에 끊겨 맨 위에 멈춤 */
-addEventListener('load',function(){document.documentElement.style.scrollBehavior='smooth'})})()</script>
+addEventListener('load',function(){var e=document.getElementById(location.hash.slice(1));if(e&&scrollY>0)e.scrollIntoView();/* 글꼴이 늦게 와 어긋난 자리를 다시 맞춤 */document.documentElement.style.scrollBehavior='smooth'})})()</script>
 <main>
 {{ content }}
 </main>
