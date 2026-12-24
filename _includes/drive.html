@@ -23,7 +23,7 @@
 <dialog id="dv" onclick="if(event.target===this||this.className)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""></dialog>
 <script>
 (function(){
-var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv');
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img');
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function hide(n){n.closest('section').hidden=true}
 // Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
@@ -31,9 +31,9 @@ function link(a,url){
   if(!/^https:\/\//.test(url))return;
   a.href=url;a.target='_blank';a.rel='noopener';
   if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(url))a.onclick=function(e){
-    e.preventDefault();dv.firstChild.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
+    e.preventDefault();fr.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
 }
-dv.addEventListener('close',function(){dv.firstChild.src='about:blank';dv.lastChild.removeAttribute('src');dv.className=''});
+dv.addEventListener('close',function(){fr.src='about:blank';im.removeAttribute('src');dv.className=''});
 // 시트 열 순서 — news: 날짜, 내용, 링크 / seminars: 날짜, 제목, 발표자, 자료 링크. 아래에 덧붙이면 최신이 위로 옴
 document.querySelectorAll('[data-sheet]').forEach(function(ul){
   if(!SHEET)return hide(ul);
@@ -58,7 +58,7 @@ if(gal){
       var a=el('a'),i=el('img');i.loading='lazy';i.alt='';i.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w800';
       link(a,'https://drive.google.com/file/d/'+f.id+'/view');
       // 사진은 Drive 뷰어 대신 사진만 크게 띄움
-      a.onclick=function(e){e.preventDefault();dv.className='img';dv.lastChild.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w2000';dv.showModal()};
+      a.onclick=function(e){e.preventDefault();dv.className='img';im.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w2000';dv.showModal()};
       a.append(i);gal.append(a)})
   }).catch(function(){hide(gal)});
 }
