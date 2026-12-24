@@ -1,0 +1,78 @@
+{%- comment %} 소식·세미나(Google 시트)와 갤러리(Drive 폴더)를 읽어 채우는 스크립트 + 크게 보기 창. ID는 _config.yml {% endcomment -%}
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button></dialog>
+{%- if include.post %}
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+{%- endif %}
+<script>
+(function(){
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img'),pics=[],cur=0;
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function hide(n){n.closest('section').hidden=true}
+// Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
+function link(a,url){
+  if(!/^https:\/\//.test(url))return;
+  a.href=url;a.target='_blank';a.rel='noopener';
+  if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(url))a.onclick=function(e){
+    e.preventDefault();fr.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
+}
+dv.addEventListener('close',function(){fr.src='about:blank';im.removeAttribute('src');dv.className=''});
+// 시트 열 순서 — news: 날짜, 내용, 링크 / seminars: 날짜, 제목, 발표자, 자료 링크. 날짜가 최신인 줄이 위로 옴
+document.querySelectorAll('[data-sheet]').forEach(function(ul){
+  if(!SHEET)return hide(ul);
+  fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+ul.dataset.sheet)
+  .then(function(r){return r.text()}).then(function(s){
+    var rows=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.reverse();
+    // 날짜가 최신인 줄부터. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
+    function d(r){return r.c[0]?String(r.c[0].f||r.c[0].v||''):''}
+    rows=rows.sort(function(x,y){return d(x)<d(y)?1:d(x)>d(y)?-1:0}).slice(0,6);
+    if(!rows.length)return hide(ul);
+    rows.forEach(function(r){
+      var c=r.c.map(function(x){return x?String(x.f||x.v||''):''}),sem=ul.dataset.sheet=='seminars';
+      var li=el('li'),d=el('div'),a=el('a',c[1]);
+      link(a,c[sem?3:2]);d.append(a);if(sem&&c[2])d.append(el('small',c[2]));
+      li.append(el('span',c[0],'venue'),d);ul.append(li)})
+  }).catch(function(){hide(ul)});
+});
+// 사진은 Drive 뷰어 대신 사진만 크게 띄움. 사진·버튼·화살표 키로 넘김
+function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
+function show(n){cur=(n+pics.length)%pics.length;im.src=thumb(pics[cur].id,2000);dv.className='img';if(!dv.open)dv.showModal()}
+im.onclick=function(){show(cur+1)};
+dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){show(cur+ +b.dataset.d)}});
+dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1))}});
+// 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진과 글(.md, 첫 줄 "# 제목")
+// 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
+var gal=document.getElementById('gal'),API='https://www.googleapis.com/drive/v3/files';
+function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType)&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
+function load(d){
+  return ls("'"+d.id+"' in parents",'name').then(function(fs){
+    var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(d.name.normalize('NFC')),md=fs.filter(function(f){return /\.md$/i.test(f.name)})[0];
+    var p={id:d.id,date:m[1]||'',title:m[2],body:'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0})};
+    if(!md)return p;
+    return fetch(API+'/'+md.id+'?alt=media&key='+KEY).then(function(r){return r.ok?r.text():''}).then(function(t){
+      var h=/^\s*#\s+(.+)\n?/.exec(t);if(h){p.title=h[1].trim();t=t.slice(h[0].length)}
+      p.body=t.trim();return p})
+  })
+}
+function pic(id){var i=el('img');i.loading='lazy';i.alt='';i.src=thumb(id,800);return i}
+if(gal){
+  if(!KEY||!FOLDER)hide(gal);
+  else ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc').then(function(dirs){
+    // ?p= 는 이 갤러리 폴더 안의 폴더일 때만 받음 (남의 Drive 폴더를 이 사이트에 띄우지 못하게)
+    var id=gal.dataset.post&&new URLSearchParams(location.search).get('p'),one=dirs.filter(function(d){return d.id==id})[0];
+    if(one)return load(one).then(function(p){
+      document.getElementById('gd').textContent=p.date;document.getElementById('gt').textContent=p.title;document.title=p.title+' · symba';
+      var gm=document.getElementById('gm');if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
+      pics=p.imgs;p.imgs.forEach(function(f,n){var a=el('a');a.href='#';a.onclick=function(e){e.preventDefault();show(n)};a.append(pic(f.id));gal.append(a)});
+      document.getElementById('gb').hidden=false;document.querySelector('a.lang').href+='?p='+p.id});
+    // shortcut: 카드마다 요청 2번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
+    return Promise.all(dirs.slice(0,+gal.dataset.limit).map(load)).then(function(posts){
+      posts=posts.filter(function(p){return p.imgs.length||p.body});
+      if(!posts.length)return hide(gal);
+      posts.forEach(function(p){
+        var a=el('a','','gc');a.href=gal.dataset.page+'?p='+p.id;
+        if(p.imgs[0])a.append(pic(p.imgs[0].id));
+        a.append(el('b',p.title),el('small',p.date+(p.imgs.length>1?' · '+p.imgs.length:'')));gal.append(a)})})
+  }).catch(function(){hide(gal)});
+}
+})();
+</script>
