@@ -5,7 +5,7 @@ lion: true          # 계절 사자 + symbiotic ai → symba
 research: true      # 연구 세 칸
 publications: true  # 최근 논문 칸 + 논문 페이지 (_data/publications.yml)
 people: false       # 구성원 칸 (_data/people.yml)
-news: true         # 소식 칸 (Google 시트 news 탭, ID는 _config.yml)
-seminars: true     # 세미나 칸 (Google 시트 seminars 탭)
-gallery: true      # 갤러리 칸 (Drive 폴더의 사진)
+news: false        # 소식 칸 (Google 시트 news 탭, ID는 _config.yml)
+seminars: false    # 세미나 칸 (Google 시트 seminars 탭)
+gallery: false     # 갤러리 칸 (Drive 폴더의 사진)
 join: false         # 모집 칸 (문구는 _data/t.yml, 메일은 _config.yml 의 email)
