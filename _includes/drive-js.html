@@ -1,11 +1,11 @@
 {%- comment %} 소식·세미나(Google 시트)와 갤러리(Drive 폴더)를 읽어 채우는 스크립트 + 크게 보기 창. ID는 _config.yml {% endcomment -%}
-<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button><button class="x" aria-label="close">×</button><span class="ct"></span></dialog>
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><div class="tr"></div><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button><button class="x" aria-label="close">×</button><span class="ct"></span></dialog>
 {%- if include.post %}
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 {%- endif %}
 <script>
 (function(){
-var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img'),pics=[],cur=0;
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),tr=dv.querySelector('.tr'),pics=[],cur=0;
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function hide(n){n.closest('section').hidden=true}
 // Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
@@ -15,7 +15,7 @@ function link(a,url){
   if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(url))a.onclick=function(e){
     e.preventDefault();fr.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
 }
-dv.addEventListener('close',function(){fr.src='about:blank';im.removeAttribute('src');dv.className=''});
+dv.addEventListener('close',function(){fr.src='about:blank';tr.textContent='';dv.className=''});
 function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+name).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows})}
 // '보이기' 체크가 꺼진 칸인지. 체크박스가 없는 빈 칸은 켜진 것으로 봄
 function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
@@ -38,13 +38,38 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
       li.append(el('span',day(r.c[0]),'venue'),d);ul.append(li)})
   }).catch(function(){hide(ul)});
 });
-// 사진은 Drive 뷰어 대신 사진만 크게 띄움. 사진·버튼·화살표 키로 넘김
+// 사진은 Drive 뷰어 대신 사진만 크게 띄움. 밀기·사진 누르기·버튼·화살표 키로 넘김
 function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
-function show(n){cur=(n+pics.length)%pics.length;im.src=thumb(pics[cur].id,2000);dv.querySelector('.ct').textContent=(cur+1)+' / '+pics.length;dv.className='img';if(!dv.open)dv.showModal()}
+// 크게 보기: 사진이 옆으로 늘어선 줄(.tr)을 브라우저 스크롤로 넘김 → 손가락·트랙패드를 따라 미끄러지고 한 장씩 멈춤(scroll-snap)
+var tgt=-1;// 버튼·키로 넘기는 중일 때의 목적지. 도착 전의 스크롤 위치로 cur 가 되돌아가지 않게 함
+function label(){dv.querySelector('.ct').textContent=(cur+1)+' / '+pics.length}
+// 지금 사진과 양옆만 받음. 격자에서 이미 받은 작은 사진을 먼저 보이고 큰 사진이 오면 바꿈
+function fill(){[cur-1,cur,cur+1].forEach(function(n){
+  var s=tr.children[n],i=s&&s.firstChild;if(!i||i.src)return;
+  var big=new Image();i.src=thumb(pics[n].id,800);big.onload=function(){i.src=big.src};big.src=thumb(pics[n].id,2000)})}
+function show(n,smooth){
+  cur=(n+pics.length)%pics.length;
+  if(dv.className!='img'){
+    tr.textContent='';
+    pics.forEach(function(f){
+      var s=el('div','','sl'),i=el('img');i.alt='';
+      // 크기를 미리 정해 둠 (사진이 오기 전에도 자리가 잡히고, 큰 사진으로 바뀔 때 크기가 안 변함)
+      if(f.w){i.style.aspectRatio=f.w+'/'+f.h;i.style.width='min(var(--mw),calc(var(--mh)*'+f.w/f.h+'))'}
+      s.append(i);tr.append(s)});
+    dv.className='img';dv.showModal()}
+  fill();label();tgt=smooth?cur:-1;
+  tr.scrollTo({left:cur*tr.clientWidth,behavior:smooth?'smooth':'auto'})}
+// 한 장 옆으로. 끝에서 처음으로 돌아갈 때는 미끄러지지 않고 바로
+function go(d){var n=cur+d;show(n,n>=0&&n<pics.length)}
+tr.addEventListener('scroll',function(){
+  var n=Math.round(tr.scrollLeft/tr.clientWidth);
+  if(tgt>=0){if(n==tgt)tgt=-1;return}
+  if(n!=cur&&pics[n]){cur=n;fill();label()}},{passive:true});
+['pointerdown','wheel','touchstart'].forEach(function(t){tr.addEventListener(t,function(){tgt=-1},{passive:true})});
+tr.onclick=function(e){if(e.target.tagName=='IMG')go(1);else dv.close()};// 사진 = 다음, 바깥 = 닫기
 dv.querySelector('.x').onclick=function(){dv.close()};
-im.onclick=function(){show(cur+1)};
-dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){show(cur+ +b.dataset.d)}});
-dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1))}});
+dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){go(+b.dataset.d)}});
+dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();go(e.key=='ArrowRight'?1:-1)}});
 // 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진
 // 글은 시트의 gallery 탭(폴더 이름, 제목, 글(마크다운), 보이기)에서 폴더 이름이 같은 줄을 읽음. 줄이 없으면 폴더 이름이 제목
 // 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
