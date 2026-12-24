@@ -8,6 +8,9 @@ en:
   all: All publications
   equal: "* Equal contribution"
   people: People
+  news: News
+  seminars: Seminars
+  gallery: Gallery
   join_cap: Join
   join: We are looking for graduate students and undergraduate interns.
   join_how: If you are interested, email your CV and a few lines about what you would like to work on.
@@ -31,6 +34,9 @@ ko:
   all: 논문 전체 보기
   equal: "* 공동 제1저자"
   people: 구성원
+  news: 소식
+  seminars: 세미나
+  gallery: 갤러리
   join_cap: 모집
   join: 함께할 대학원생과 학부 연구생을 찾습니다.
   join_how: 관심이 있으면 이력서와 하고 싶은 연구를 간단히 적어 메일로 보내 주세요.

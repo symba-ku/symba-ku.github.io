@@ -1,0 +1,64 @@
+{%- comment %} 소식·세미나는 Google 시트, 갤러리는 Drive 폴더에서 읽음. ID는 _config.yml {% endcomment -%}
+{%- assign t = site.data.t[page.lang] -%}
+{%- assign m = site.data.modules -%}
+{%- if m.news %}
+<section class="t wht {% if m.seminars %}s6{% else %}s12{% endif %}" id="news">
+  <p class="cap">{{ t.news }}</p>
+  <ul class="pubs" data-sheet="news"></ul>
+</section>
+{%- endif %}
+{%- if m.seminars %}
+<section class="t wht {% if m.news %}s6{% else %}s12{% endif %}" id="seminars">
+  <p class="cap">{{ t.seminars }}</p>
+  <ul class="pubs" data-sheet="seminars"></ul>
+</section>
+{%- endif %}
+{%- if m.gallery %}
+<section class="t s12" id="gallery">
+  <p class="cap">{{ t.gallery }}</p>
+  <div class="gal" id="gal"></div>
+</section>
+{%- endif %}
+{%- if m.news or m.seminars or m.gallery %}
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe></dialog>
+<script>
+(function(){
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv');
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function hide(n){n.closest('section').hidden=true}
+// Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
+function link(a,url){
+  if(!/^https:\/\//.test(url))return;
+  a.href=url;a.target='_blank';a.rel='noopener';
+  if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(url))a.onclick=function(e){
+    e.preventDefault();dv.firstChild.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
+}
+dv.addEventListener('close',function(){dv.firstChild.src='about:blank'});
+// 시트 열 순서 — news: 날짜, 내용, 링크 / seminars: 날짜, 제목, 발표자, 자료 링크. 아래에 덧붙이면 최신이 위로 옴
+document.querySelectorAll('[data-sheet]').forEach(function(ul){
+  if(!SHEET)return hide(ul);
+  fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+ul.dataset.sheet)
+  .then(function(r){return r.text()}).then(function(s){
+    var rows=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.reverse().slice(0,6);
+    if(!rows.length)return hide(ul);
+    rows.forEach(function(r){
+      var c=r.c.map(function(x){return x?String(x.f||x.v||''):''}),sem=ul.dataset.sheet=='seminars';
+      var li=el('li'),d=el('div'),a=el('a',c[1]);
+      link(a,c[sem?3:2]);d.append(a);if(sem&&c[2])d.append(el('small',c[2]));
+      li.append(el('span',c[0],'venue'),d);ul.append(li)})
+  }).catch(function(){hide(ul)});
+});
+var gal=document.getElementById('gal');
+if(gal){
+  if(!KEY||!FOLDER)hide(gal);
+  else fetch('https://www.googleapis.com/drive/v3/files?orderBy=createdTime%20desc&pageSize=12&fields=files(id)&key='+KEY+'&q='+encodeURIComponent("'"+FOLDER+"' in parents and mimeType contains 'image/' and trashed=false"))
+  .then(function(r){return r.json()}).then(function(j){
+    if(!j.files||!j.files.length)return hide(gal);
+    j.files.forEach(function(f){
+      var a=el('a'),i=el('img');i.loading='lazy';i.alt='';i.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w800';
+      link(a,'https://drive.google.com/file/d/'+f.id+'/view');a.append(i);gal.append(a)})
+  }).catch(function(){hide(gal)});
+}
+})();
+</script>
+{%- endif %}

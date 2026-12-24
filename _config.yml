@@ -1,3 +1,8 @@
 title: symba · Symbiotic AI Lab
 description: Symbiotic AI Lab at Konkuk University. Human-Centered AI at the intersection of NLP, IR, and HCI.
 exclude: [README.md]
+
+# 소식·세미나·갤러리는 Google Drive에서 읽습니다. 셋 다 "링크가 있는 모든 사용자" 공개여야 합니다.
+sheet_id:           # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, seminars
+gallery_folder_id:  # 사진 폴더 주소의 /folders/ 뒤 문자열
+google_api_key:     # 갤러리용 Google Cloud API 키 (Drive API 전용, 이 사이트 주소로 제한)
