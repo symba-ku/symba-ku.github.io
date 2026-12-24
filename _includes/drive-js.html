@@ -42,7 +42,7 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
 });
 // 사진 크게 보기는 PhotoSwipe 에 맡김 (밀어서 넘기기·확대·키보드·닫기). 큰 사진이 오기 전에는 격자에서 받은 작은 사진을 보여 줌
 function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
-function show(n){new PhotoSwipe({index:n,bgOpacity:.85,dataSource:pics.map(function(f){return {src:thumb(f.id,2000),msrc:thumb(f.id,800),width:f.w||1600,height:f.h||1200,alt:''}})}).init()}
+function show(n){new PhotoSwipe({index:n,bgOpacity:.85,padding:{top:56,bottom:32,left:16,right:16},dataSource:pics.map(function(f){return {src:thumb(f.id,2000),msrc:thumb(f.id,800),width:f.w||1600,height:f.h||1200,alt:''}})}).init()}
 // 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진
 // 글은 시트의 gallery 탭(폴더 이름, 제목, 글(마크다운), 보이기)에서 폴더 이름이 같은 줄을 읽음. 줄이 없으면 폴더 이름이 제목
 // 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
