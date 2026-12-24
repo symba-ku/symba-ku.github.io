@@ -9,7 +9,9 @@ The Drive items live in one folder and are shared as "anyone with the link".
 
 - **News**: add a row to the `news` tab of the sheet: date, text, link (optional), visible.
 - **Seminars**: add a row to the `seminars` tab: date, title, speaker, link to the material, visible.
-  A Drive or Docs link opens in a preview window on the page.
+  A Drive, Docs or YouTube link opens in a window on the page.
+  Or drop the file into the seminars folder: a file named `2026-12-25 Title - Speaker.pdf` becomes one row (speaker optional, a leading `_` hides it). Both sources are merged.
+- **YouTube** in a gallery text: a line with only the video address becomes a player.
 - **Visible** is a checkbox. A new row stays hidden until it is ticked. Rows are sorted by date, newest 6 shown.
 - **Gallery**: one sub-folder of the gallery folder is one post.
   - Folder name: `2026-12-25 Title`. Newest date first. The gallery page shows 9 posts, then a More button (`data-limit` in `_includes/gallery.html`).

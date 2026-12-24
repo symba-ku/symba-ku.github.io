@@ -1,5 +1,5 @@
 {%- comment %} 소식·세미나(Google 시트)와 갤러리(Drive 폴더)를 읽어 채우는 스크립트 + 크게 보기 창. ID는 _config.yml {% endcomment -%}
-<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe></dialog>
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>
 {%- if include.post %}
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
@@ -7,38 +7,50 @@
 {%- endif %}
 <script>
 (function(){
-var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),pics=[];
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",SEM="{{ site.seminar_folder_id }}",API='https://www.googleapis.com/drive/v3/files',dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),pics=[];
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function hide(n){n.closest('section').hidden=true}
-// Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
+// 유튜브 주소(watch, youtu.be, shorts, live)에서 영상 ID 를 꺼냄. 아니면 null
+function yt(u){var m=/(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u);return m&&m[1]}
+function ytsrc(id){return 'https://www.youtube-nocookie.com/embed/'+id}
+// Drive·Docs 링크와 유튜브 링크는 새 창 대신 이 페이지 안의 창에서 엶
 function link(a,url){
   if(!/^https:\/\//.test(url))return;
   a.href=url;a.target='_blank';a.rel='noopener';
-  if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(url))a.onclick=function(e){
-    e.preventDefault();fr.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
+  var v=yt(url),src=v?ytsrc(v)+'?autoplay=1':/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(url)&&url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');
+  if(src)a.onclick=function(e){e.preventDefault();fr.src=src;dv.className=v?'yt':'';dv.showModal()};
 }
-dv.addEventListener('close',function(){fr.src='about:blank'});
+dv.addEventListener('close',function(){fr.src='about:blank';dv.className=''});
 function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+name).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows})}
 // '보이기' 체크가 꺼진 칸인지. 체크박스가 없는 빈 칸은 켜진 것으로 봄
 function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
 // 날짜 칸을 2026-12-25 로. 시트에서 날짜 서식이면 값이 Date(2026,11,25)(달은 0부터)로, 글자면 쓴 그대로 옴
 function day(c){if(!c)return '';var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v);return m?m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2):String(c.f||c.v||'')}
-// 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기. 날짜가 최신인 줄이 위로 옴
+// 소식·세미나 목록. 한 줄 = {d:날짜, t:내용, s:발표자, u:링크}. 날짜가 최신인 줄이 위로 옴
+// 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기
+// 세미나는 Drive 폴더(seminar_folder_id)의 파일도 한 줄씩 됨: 파일 이름 "2026-12-25 제목 - 발표자.pdf", _ 로 시작하면 숨김
+function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType,webViewLink,imageMediaMetadata(width,height))&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
+function nm(x){return String(x).normalize('NFC').trim()}
+function semfile(f){
+  var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*?)(?:\s+-\s+(.+))?$/.exec(nm(f.name).replace(/\.(pdf|pptx?|key|docx?|hwpx?|zip)$/i,''));
+  return {d:m[1]||'',t:m[2],s:m[3]||'',u:f.webViewLink}}
 document.querySelectorAll('[data-sheet]').forEach(function(ul){
-  if(!SHEET)return hide(ul);
-  tab(ul.dataset.sheet).then(function(rows){
-    var sem=ul.dataset.sheet=='seminars',vis=sem?4:3;
-    // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌
-    rows=rows.reverse().filter(function(r){return r.c[1]&&r.c[1].v&&!off(r.c[vis])});
-    // 날짜가 최신인 줄부터. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
-    rows=rows.sort(function(x,y){var a=day(x.c[0]),b=day(y.c[0]);return a<b?1:a>b?-1:0}).slice(0,6);
-    if(!rows.length)return hide(ul);
-    rows.forEach(function(r){
+  var sem=ul.dataset.sheet=='seminars',vis=sem?4:3;
+  // 한쪽을 못 읽어도 다른 쪽은 보여 줌
+  var a=SHEET?tab(ul.dataset.sheet).then(function(rows){
+    // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
+    return rows.reverse().filter(function(r){return r.c[1]&&r.c[1].v&&!off(r.c[vis])}).map(function(r){
       var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});
-      var li=el('li'),d=el('div'),a=el('a',c[1]);
-      link(a,c[sem?3:2]);d.append(a);if(sem&&c[2])d.append(el('small',c[2]));
-      li.append(el('span',day(r.c[0]),'venue'),d);ul.append(li)})
-  }).catch(function(){hide(ul)});
+      return {d:day(r.c[0]),t:c[1],s:sem?c[2]:'',u:c[sem?3:2]}})}).catch(function(){return []}):[];
+  var b=sem&&KEY&&SEM?ls("'"+SEM+"' in parents and mimeType!='application/vnd.google-apps.folder'",'name%20desc').then(function(fs){
+    return fs.filter(function(f){return f.name[0]!='_'}).map(semfile)}).catch(function(){return []}):[];
+  Promise.all([a,b]).then(function(x){
+    var items=x[1].concat(x[0]).sort(function(p,q){return p.d<q.d?1:p.d>q.d?-1:0}).slice(0,6);
+    if(!items.length)return hide(ul);
+    items.forEach(function(i){
+      var li=el('li'),d=el('div'),a=el('a',i.t);
+      link(a,i.u);d.append(a);if(i.s)d.append(el('small',i.s));
+      li.append(el('span',i.d,'venue'),d);ul.append(li)})})
 });
 // 사진 크게 보기는 PhotoSwipe 에 맡김 (밀어서 넘기기·확대·키보드·닫기). 큰 사진이 오기 전에는 격자에서 받은 작은 사진을 보여 줌
 function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
@@ -46,9 +58,7 @@ function show(n){new PhotoSwipe({index:n,bgOpacity:.85,padding:{top:56,bottom:32
 // 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진
 // 글은 시트의 gallery 탭(폴더 이름, 제목, 글(마크다운), 보이기)에서 폴더 이름이 같은 줄을 읽음. 줄이 없으면 폴더 이름이 제목
 // 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
-var gal=document.getElementById('gal'),meta={},dirsP,next,mb,API='https://www.googleapis.com/drive/v3/files';
-function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType,imageMediaMetadata(width,height))&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
-function nm(x){return String(x).normalize('NFC').trim()}
+var gal=document.getElementById('gal'),meta={},dirsP,next,mb;
 function load(d,pre){
   return (pre||ls("'"+d.id+"' in parents",'name')).then(function(fs){
     var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(nm(d.name)),x=meta[nm(d.name)]||{};
@@ -71,7 +81,9 @@ function draw(v){
     document.getElementById('gt').textContent=p.title;
     document.title=p.title+' · symba';
     var gm=document.getElementById('gm');
-    if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
+    // 유튜브 주소만 적힌 줄은 영상으로 바꿈
+    var body=p.body.replace(/^[ \t]*(https:\/\/\S+)[ \t]*$/gm,function(l,u){var v=yt(u);return v?'<div class="yt"><iframe src="'+ytsrc(v)+'" title="YouTube" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>':l});
+    if(window.marked)gm.innerHTML=marked.parse(body);else gm.textContent=p.body;
     pics=p.imgs;
     p.imgs.forEach(function(f,n){
       var a=el('a');a.href='#';a.setAttribute('aria-label',p.title+' '+(n+1)+' / '+p.imgs.length);a.onclick=function(e){e.preventDefault();show(n)};

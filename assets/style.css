@@ -97,6 +97,8 @@ a.gb.cap{display:inline-block;margin-bottom:12px}
 
 /* ── 미리보기 창: Drive 문서를 iframe 으로 띄움 (사진 크게 보기는 PhotoSwipe) ── */
 #dv{width:min(1000px,92vw);height:82vh;margin:auto;padding:0;border:0;border-radius:20px;overflow:hidden;outline:0}#dv::backdrop{background:rgba(8,11,14,.78)}#dv iframe{width:100%;height:100%;border:0}
+#dv.yt{height:auto;aspect-ratio:16/9;background:#000}/* 유튜브는 16:9 */
+.md .yt{aspect-ratio:16/9;margin:0 0 14px}.md .yt iframe{display:block;width:100%;height:100%;border:0;border-radius:16px}
 
 .pswp__img{border-radius:16px}/* PhotoSwipe 사진 모서리 (갤러리 격자와 같은 값) */
 

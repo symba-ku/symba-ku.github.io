@@ -4,5 +4,6 @@ exclude: [README.md]
 
 # 소식·세미나·갤러리는 Google Drive에서 읽습니다. 셋 다 "링크가 있는 모든 사용자" 공개여야 합니다.
 sheet_id: 1HV8oUBjwAgKT9Pvc-DYEjkEOfRQlKwYnQxKKTOdOu8s  # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, seminars
+seminar_folder_id: 1R_WQCNRzTTjopqpt-BXRNNs9ixbSfvLt  # 세미나 자료 폴더 주소의 /folders/ 뒤 문자열 (파일 하나가 한 줄)
 gallery_folder_id: 1V_zm6XsknogZ6DoSOcUCUxlh2LojFaCC  # 사진 폴더 주소의 /folders/ 뒤 문자열
 google_api_key: AIzaSyB_qKhgCV0ssB61iQuUSaZGJARMCEmrCrs  # 갤러리용 Google Cloud API 키 (Drive API 전용, 이 사이트 주소로 제한)
