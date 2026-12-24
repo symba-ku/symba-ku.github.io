@@ -20,10 +20,10 @@
 </section>
 {%- endif %}
 {%- if m.news or m.seminars or m.gallery %}
-<dialog id="dv" onclick="if(event.target===this||this.className)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""></dialog>
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><p></p><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button></dialog>
 <script>
 (function(){
-var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img');
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img'),cap=dv.querySelector('p'),pics=[],cur=0;
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function hide(n){n.closest('section').hidden=true}
 // Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
@@ -48,17 +48,22 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
       li.append(el('span',c[0],'venue'),d);ul.append(li)})
   }).catch(function(){hide(ul)});
 });
+// 사진은 Drive 뷰어 대신 사진만 크게 띄움. 캡션은 Drive 파일의 '설명'. 사진·버튼·화살표 키로 넘김
+function show(n){cur=(n+pics.length)%pics.length;var f=pics[cur];im.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w2000';cap.textContent=f.description||'';dv.className='img';if(!dv.open)dv.showModal()}
+im.onclick=function(){show(cur+1)};
+dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){show(cur+ +b.dataset.d)}});
+dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1))}});
 var gal=document.getElementById('gal');
 if(gal){
   if(!KEY||!FOLDER)hide(gal);
-  else fetch('https://www.googleapis.com/drive/v3/files?orderBy=createdTime%20desc&pageSize=12&fields=files(id)&key='+KEY+'&q='+encodeURIComponent("'"+FOLDER+"' in parents and mimeType contains 'image/' and trashed=false"))
+  else fetch('https://www.googleapis.com/drive/v3/files?orderBy=createdTime%20desc&pageSize=12&fields=files(id,description)&key='+KEY+'&q='+encodeURIComponent("'"+FOLDER+"' in parents and mimeType contains 'image/' and trashed=false"))
   .then(function(r){return r.json()}).then(function(j){
     if(!j.files||!j.files.length)return hide(gal);
     j.files.forEach(function(f){
       var a=el('a'),i=el('img');i.loading='lazy';i.alt='';i.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w800';
       link(a,'https://drive.google.com/file/d/'+f.id+'/view');
-      // 사진은 Drive 뷰어 대신 사진만 크게 띄움
-      a.onclick=function(e){e.preventDefault();dv.className='img';im.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w2000';dv.showModal()};
+      i.alt=f.description||'';var n=pics.push(f)-1;
+      a.onclick=function(e){e.preventDefault();show(n)};
       a.append(i);gal.append(a)})
   }).catch(function(){hide(gal)});
 }
