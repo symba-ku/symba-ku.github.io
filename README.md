@@ -14,7 +14,8 @@ The Drive items live in one folder and are shared as "anyone with the link".
 - **Gallery**: one sub-folder of the gallery folder is one post.
   - Folder name: `2026-12-25 Title`. Newest date first.
   - Put photos in it (shown in file-name order; the first one is the cover).
-  - Optional text: one `.md` file. A first line `# Title` replaces the title, the rest is the body.
+  - Optional text: one `.md` file, shown when the post is opened. A first line `# Title` replaces the title there.
+    Cards always use the folder name. If Google refuses the download, the post shows without the text.
   - A folder whose name starts with `_` is hidden. Photos directly in the gallery folder are ignored.
 
 Hidden rows and folders are only left out of the pages. Anyone with the Drive link can still open them.

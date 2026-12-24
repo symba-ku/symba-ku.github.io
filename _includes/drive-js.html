@@ -46,12 +46,13 @@ dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'|
 // 홈은 최신 몇 개의 카드, 갤러리 페이지는 카드 목록 또는 ?p=폴더ID 인 게시물 하나
 var gal=document.getElementById('gal'),API='https://www.googleapis.com/drive/v3/files';
 function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType)&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
-function load(d){
+// body 가 참일 때만 글 파일을 내려받음. 구글이 내용 내려받기를 막는 때가 있어(자동 요청 차단) 실패하면 글 없이 보여 줌
+function load(d,body){
   return ls("'"+d.id+"' in parents",'name').then(function(fs){
     var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(d.name.normalize('NFC')),md=fs.filter(function(f){return /\.md$/i.test(f.name)})[0];
     var p={id:d.id,date:m[1]||'',title:m[2],body:'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0})};
-    if(!md)return p;
-    return fetch(API+'/'+md.id+'?alt=media&key='+KEY).then(function(r){return r.ok?r.text():''}).then(function(t){
+    if(!md||!body)return p;
+    return fetch(API+'/'+md.id+'?alt=media&key='+KEY).then(function(r){return r.ok?r.text():''}).catch(function(){return ''}).then(function(t){
       var h=/^\s*#\s+(.+)\n?/.exec(t);if(h){p.title=h[1].trim();t=t.slice(h[0].length)}
       p.body=t.trim();return p})
   })
@@ -64,7 +65,7 @@ if(gal){
     dirs=dirs.filter(function(d){return d.name[0]!='_'});// 폴더 이름이 _ 로 시작하면 숨김
     var id=gal.dataset.post&&new URLSearchParams(location.search).get('p'),one=dirs.filter(function(d){return d.id==id})[0];
     // 게시물 하나: 날짜, 제목, 글, 사진들
-    if(one)return load(one).then(function(p){
+    if(one)return load(one,true).then(function(p){
       document.getElementById('gd').textContent=p.date;
       document.getElementById('gt').textContent=p.title;
       document.title=p.title+' · symba';
@@ -77,9 +78,10 @@ if(gal){
       document.getElementById('gb').hidden=false;
       document.querySelector('a.lang').href+='?p='+p.id});// 언어를 바꿔도 같은 게시물로
     // 카드 목록
-    // shortcut: 카드마다 요청 2번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
-    return Promise.all(dirs.slice(0,+gal.dataset.limit).map(load)).then(function(posts){
-      posts=posts.filter(function(p){return p.imgs.length||p.body});
+    // 카드 제목은 폴더 이름 (글 파일은 게시물을 열 때만 받음)
+    // shortcut: 카드마다 요청 1번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
+    return Promise.all(dirs.slice(0,+gal.dataset.limit).map(function(d){return load(d)})).then(function(posts){
+      posts=posts.filter(function(p){return p.imgs.length});
       if(!posts.length)return hide(gal);
       posts.forEach(function(p){
         var a=el('a','','gc');a.href=gal.dataset.page+'?p='+p.id;
