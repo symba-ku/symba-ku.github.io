@@ -2,4 +2,6 @@
 layout: default
 ---
 {%- assign t = site.data.t[page.lang] -%}
-{% if site.data.modules.blog %}<div class="g"><article class="t s12"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><p class="cap">{{ page.date | date: '%Y-%m-%d' }}</p><h1 class="h">{{ page.title }}</h1><div class="md">{{ content }}</div></article></div>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}
+{% if site.data.modules.blog %}<div class="g"><article class="t s12"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><p class="cap">{{ page.date | date: '%Y-%m-%d' }}</p><h1 class="h">{{ page.title }}</h1><div class="md">{{ content }}</div></article></div>
+{%- comment %} 수식: 글에 $$ … $$ 로 쓰면 kramdown 이 \( \) · \[ \] 로 바꾸고 MathJax 가 그림 {% endcomment %}
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}

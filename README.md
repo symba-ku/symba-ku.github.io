@@ -28,6 +28,7 @@ Hidden rows and folders are only left out of the pages. Anyone with the Drive li
 
 One Markdown file in `_posts/` is one post. Name it `2026-12-25-some-title.md`; the address becomes `/blog/some-title/`.
 Start the file with `---`, `title: The title`, `---`, then write the text. Add `lang: en` for a post in English (the default is `ko`).
+Math: wrap LaTeX in `$$ … $$` (inline inside a sentence, or alone in a paragraph for a centred block). A single `$` does not work.
 A post dated in the future is not shown until that day. Both `/blog/` and `/ko/blog/` list every post.
 On github.com: open `_posts`, Add file → Create new file, write, Commit.
 
