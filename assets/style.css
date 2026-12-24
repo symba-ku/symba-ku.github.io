@@ -97,7 +97,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 
 /* ── 좁은 화면 ── */
 @media(max-width:900px){
-  nav{padding:12px}
+  /* 메뉴가 넘치면 줄바꿈 대신 옆으로 밀어서 봄 */
+  nav{padding:12px;flex-wrap:nowrap}
+  nav>a{flex:none}
+  .links{flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;min-width:0;gap:24px;padding:6px 4px;scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+  .th{margin:0;flex:none}
   .t{scroll-margin-top:110px}
   .s4,.s5,.s6,.s7{grid-column:span 12}
   .hero{min-height:0}
