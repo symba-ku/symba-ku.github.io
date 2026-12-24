@@ -97,14 +97,14 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 
 /* ── 좁은 화면 ── */
 @media(max-width:900px){
-  /* 로고는 작게 윗줄, 메뉴는 아랫줄. 왼쪽은 칸 안 글자와 같은 선(칸 안쪽 여백 24px)에 맞춤 */
-  nav{padding:18px 24px 6px;gap:8px;transition:margin .25s}
+  /* 로고는 작게 윗줄, 메뉴는 아랫줄. 왼쪽은 칸의 왼쪽 가장자리에 맞춤 */
+  nav{padding:18px 4px 4px;gap:2px;transition:margin .25s}
   nav>a img{height:30px;width:auto}
   /* 메뉴가 넘치면 그 줄만 옆으로 밀고 오른쪽 끝을 흐리게 */
-  .links{flex:0 0 100%;height:44px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:5px 36px 5px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
+  .links{flex:0 0 100%;height:36px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:1px 36px 1px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
   .th{margin:0;flex:none}
   /* 아래로 내리면 메뉴 줄을 접음(.min 은 default.html 의 스크립트가 붙임). 접힌 높이만큼 아래 여백을 줘서 본문이 튀지 않게 함 */
-  nav.min{margin-bottom:44px}
+  nav.min{margin-bottom:36px}
   nav.min .links{height:0;padding-top:0;padding-bottom:0;opacity:0}
   .t{scroll-margin-top:110px}
   .s4,.s5,.s6,.s7{grid-column:span 12}
