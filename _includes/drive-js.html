@@ -16,12 +16,15 @@ function link(a,url){
     e.preventDefault();fr.src=url.replace(/(\/d\/[\w-]+).*$/,'$1/preview');dv.showModal()};
 }
 dv.addEventListener('close',function(){fr.src='about:blank';im.removeAttribute('src');dv.className=''});
-// 시트 열 순서 — news: 날짜, 내용, 링크 / seminars: 날짜, 제목, 발표자, 자료 링크. 날짜가 최신인 줄이 위로 옴
+// 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기. 날짜가 최신인 줄이 위로 옴
 document.querySelectorAll('[data-sheet]').forEach(function(ul){
   if(!SHEET)return hide(ul);
   fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+ul.dataset.sheet)
   .then(function(r){return r.text()}).then(function(s){
-    var rows=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.reverse();
+    var vis=ul.dataset.sheet=='seminars'?4:3;
+    // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌. 체크박스가 없는 줄(빈 칸)은 보임
+    var rows=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.reverse().filter(function(r){
+      var v=r.c[vis]&&r.c[vis].v;return r.c[1]&&r.c[1].v&&v!==false&&String(v).toUpperCase()!='FALSE'});
     // 날짜가 최신인 줄부터. 같은 날짜면 시트에서 아래에 있는 줄이 먼저
     function d(r){return r.c[0]?String(r.c[0].f||r.c[0].v||''):''}
     rows=rows.sort(function(x,y){return d(x)<d(y)?1:d(x)>d(y)?-1:0}).slice(0,6);
@@ -58,6 +61,7 @@ if(gal){
   if(!KEY||!FOLDER)hide(gal);
   else ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc').then(function(dirs){
     // ?p= 는 이 갤러리 폴더 안의 폴더일 때만 받음 (남의 Drive 폴더를 이 사이트에 띄우지 못하게)
+    dirs=dirs.filter(function(d){return d.name[0]!='_'});// 폴더 이름이 _ 로 시작하면 숨김
     var id=gal.dataset.post&&new URLSearchParams(location.search).get('p'),one=dirs.filter(function(d){return d.id==id})[0];
     if(one)return load(one).then(function(p){
       document.getElementById('gd').textContent=p.date;document.getElementById('gt').textContent=p.title;document.title=p.title+' · symba';
