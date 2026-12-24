@@ -4,5 +4,4 @@ lang: en
 title: Gallery
 gal: true
 ---
-{%- assign t = site.data.t[page.lang] -%}
-{% if site.data.modules.gallery %}<div class="g"><section class="t s12"><p class="cap" id="gd"></p><h1 class="h" id="gt">{{ page.title }}</h1><div class="md" id="gm"></div><div class="gal" id="gal" data-post="1" data-limit="24" data-page="{{ t.gal | relative_url }}"></div><a class="btn" id="gb" hidden href="{{ t.gal | relative_url }}">← {{ t.gallery }}</a></section></div>{% include drive-js.html post=true %}{% else %}<meta http-equiv="refresh" content="0;url={{ "/" | relative_url }}">{% endif %}
+{% include gallery.html %}

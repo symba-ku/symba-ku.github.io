@@ -1,9 +1,32 @@
 # symba lab homepage
 
-GitHub Pages builds this with Jekyll. Edit and push.
+GitHub Pages builds this with Jekyll. Edit and push to `main`.
 
+## Posting content (no commit needed)
+
+News, seminars and the gallery are read from Google Drive each time a page opens.
+The Drive items live in one folder and are shared as "anyone with the link".
+
+- **News**: add a row to the `news` tab of the sheet: date, text, link (optional), visible.
+- **Seminars**: add a row to the `seminars` tab: date, title, speaker, link to the material, visible.
+  A Drive or Docs link opens in a preview window on the page.
+- **Visible** is a checkbox. A new row stays hidden until it is ticked. Rows are sorted by date, newest 6 shown.
+- **Gallery**: one sub-folder of the gallery folder is one post.
+  - Folder name: `2026-12-25 Title`. Newest date first.
+  - Put photos in it (shown in file-name order; the first one is the cover).
+  - Optional text: one `.md` file. A first line `# Title` replaces the title, the rest is the body.
+  - A folder whose name starts with `_` is hidden. Photos directly in the gallery folder are ignored.
+
+Hidden rows and folders are only left out of the pages. Anyone with the Drive link can still open them.
+
+## Editing the site
+
+- Show or hide a module (lion, research, publications, news, seminars, gallery, people, join): `_data/modules.yml`
 - Text (en, ko): `_data/t.yml`
-- Layout: `_includes/home.html`, styles: `assets/style.css`
-- Seasonal lions: `assets/lions/lion-MM.svg` (preview with `?m=7`)
-- Show or hide a module: `_data/modules.yml`
 - Publications: `_data/publications.yml`, people: `_data/people.yml`
+- Sheet id, gallery folder id, API key: `_config.yml`.
+  The key only works for the Drive API from this site's address, so the gallery cannot be tested on localhost.
+- Home modules: `_includes/home.html`, `_includes/drive.html`. Sub-pages: `_includes/publications.html`, `_includes/gallery.html`
+- Script that reads the sheet and the folders: `_includes/drive-js.html`
+- Styles: `assets/style.css`. Light and dark colours are the variables at the top.
+- Seasonal lions: `assets/lions/lion-MM.svg` (preview with `?m=7`)

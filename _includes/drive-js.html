@@ -21,7 +21,7 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
   if(!SHEET)return hide(ul);
   fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+ul.dataset.sheet)
   .then(function(r){return r.text()}).then(function(s){
-    var vis=ul.dataset.sheet=='seminars'?4:3;
+    var sem=ul.dataset.sheet=='seminars',vis=sem?4:3;
     // 내용이 빈 줄, '보이기' 체크가 꺼진 줄은 뺌. 체크박스가 없는 줄(빈 칸)은 보임
     var rows=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.reverse().filter(function(r){
       var v=r.c[vis]&&r.c[vis].v;return r.c[1]&&r.c[1].v&&v!==false&&String(v).toUpperCase()!='FALSE'});
@@ -30,7 +30,7 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
     rows=rows.sort(function(x,y){return d(x)<d(y)?1:d(x)>d(y)?-1:0}).slice(0,6);
     if(!rows.length)return hide(ul);
     rows.forEach(function(r){
-      var c=r.c.map(function(x){return x?String(x.f||x.v||''):''}),sem=ul.dataset.sheet=='seminars';
+      var c=r.c.map(function(x){return x?String(x.f||x.v||''):''});
       var li=el('li'),d=el('div'),a=el('a',c[1]);
       link(a,c[sem?3:2]);d.append(a);if(sem&&c[2])d.append(el('small',c[2]));
       li.append(el('span',c[0],'venue'),d);ul.append(li)})
@@ -63,11 +63,20 @@ if(gal){
     // ?p= 는 이 갤러리 폴더 안의 폴더일 때만 받음 (남의 Drive 폴더를 이 사이트에 띄우지 못하게)
     dirs=dirs.filter(function(d){return d.name[0]!='_'});// 폴더 이름이 _ 로 시작하면 숨김
     var id=gal.dataset.post&&new URLSearchParams(location.search).get('p'),one=dirs.filter(function(d){return d.id==id})[0];
+    // 게시물 하나: 날짜, 제목, 글, 사진들
     if(one)return load(one).then(function(p){
-      document.getElementById('gd').textContent=p.date;document.getElementById('gt').textContent=p.title;document.title=p.title+' · symba';
-      var gm=document.getElementById('gm');if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
-      pics=p.imgs;p.imgs.forEach(function(f,n){var a=el('a');a.href='#';a.onclick=function(e){e.preventDefault();show(n)};a.append(pic(f.id));gal.append(a)});
-      document.getElementById('gb').hidden=false;document.querySelector('a.lang').href+='?p='+p.id});
+      document.getElementById('gd').textContent=p.date;
+      document.getElementById('gt').textContent=p.title;
+      document.title=p.title+' · symba';
+      var gm=document.getElementById('gm');
+      if(window.marked)gm.innerHTML=marked.parse(p.body);else gm.textContent=p.body;
+      pics=p.imgs;
+      p.imgs.forEach(function(f,n){
+        var a=el('a');a.href='#';a.onclick=function(e){e.preventDefault();show(n)};
+        a.append(pic(f.id));gal.append(a)});
+      document.getElementById('gb').hidden=false;
+      document.querySelector('a.lang').href+='?p='+p.id});// 언어를 바꿔도 같은 게시물로
+    // 카드 목록
     // shortcut: 카드마다 요청 2번이라 최신 data-limit 개만 그림. 게시물이 그보다 많아지면 "더 보기"를 붙일 것
     return Promise.all(dirs.slice(0,+gal.dataset.limit).map(load)).then(function(posts){
       posts=posts.filter(function(p){return p.imgs.length||p.body});
