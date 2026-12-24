@@ -11,6 +11,8 @@ en:
   news: News
   seminars: Seminars
   gallery: Gallery
+  blog: Blog
+  blog_url: /blog/
   gal: /gallery/
   sem: /seminars/
   sem_all: All seminars
@@ -44,6 +46,8 @@ ko:
   news: 소식
   seminars: 세미나
   gallery: 갤러리
+  blog: 블로그
+  blog_url: /ko/blog/
   gal: /ko/gallery/
   sem: /ko/seminars/
   sem_all: 세미나 전체 보기

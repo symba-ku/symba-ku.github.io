@@ -24,6 +24,13 @@ The Drive items live in one folder and are shared as "anyone with the link".
 
 Hidden rows and folders are only left out of the pages. Anyone with the Drive link can still open them.
 
+## Blog (needs a commit)
+
+One Markdown file in `_posts/` is one post. Name it `2026-12-25-some-title.md`; the address becomes `/blog/some-title/`.
+Start the file with `---`, `title: The title`, `---`, then write the text. Add `lang: en` for a post in English (the default is `ko`).
+A post dated in the future is not shown until that day. Both `/blog/` and `/ko/blog/` list every post.
+On github.com: open `_posts`, Add file → Create new file, write, Commit.
+
 ## Editing the site
 
 - Show or hide a module (lion, research, publications, news, seminars, gallery, people, join): `_data/modules.yml`

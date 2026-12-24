@@ -1,0 +1,5 @@
+---
+layout: default
+---
+{%- assign t = site.data.t[page.lang] -%}
+{% if site.data.modules.blog %}<div class="g"><article class="t s12"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><p class="cap">{{ page.date | date: '%Y-%m-%d' }}</p><h1 class="h">{{ page.title }}</h1><div class="md">{{ content }}</div></article></div>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}

@@ -1,6 +1,10 @@
 title: symba · Symbiotic AI Lab
 description: Symbiotic AI Lab at Konkuk University. Human-Centered AI at the intersection of NLP, IR, and HCI.
 exclude: [README.md]
+# 블로그 글(_posts/)의 기본값. 영어로 쓴 글은 글 머리에 lang: en
+defaults:
+  - scope: {type: posts}
+    values: {layout: post, lang: ko, blog: true, permalink: "/blog/:title/"}
 
 # 소식·세미나·갤러리는 Google Drive에서 읽습니다. 셋 다 "링크가 있는 모든 사용자" 공개여야 합니다.
 sheet_id: 1HV8oUBjwAgKT9Pvc-DYEjkEOfRQlKwYnQxKKTOdOu8s  # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, seminars
