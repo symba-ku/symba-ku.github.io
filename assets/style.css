@@ -99,7 +99,10 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 @media(max-width:900px){
   /* 로고는 작게 윗줄, 메뉴는 아랫줄. 둘 다 가운데 */
   nav{padding:18px 4px 4px;gap:2px;justify-content:center;transition:margin .25s}
-  nav>a img{height:30px;width:auto}
+  /* 로고 그림(얼굴 + 글자)을 30px 높이로. 접힐 때는 폭을 얼굴만큼(33px)으로 줄여 글자를 가림 → 얼굴만 가운데로 옴 */
+  nav>a{display:block;width:120px;overflow:hidden;transition:width .3s}
+  nav>a img{height:30px;width:auto;max-width:none}
+  nav.min>a{width:33px}
   /* 메뉴가 넘치면 그 줄만 옆으로 밀고 더 있는 쪽 끝을 넓게 흐림(--l, --r 은 default.html 의 스크립트가 넣음). 가운데 정렬은 양 끝 auto 여백으로 (넘칠 때는 왼쪽부터 보임) */
   .links{flex:0 0 100%;height:36px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:1px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
   .links>:first-child{margin-left:auto}
