@@ -1,0 +1,35 @@
+{%- assign t = site.data.t[page.lang] -%}
+{%- if page.lang == 'ko' %}{% assign o = site.data.t.en %}{% else %}{% assign o = site.data.t.ko %}{% endif -%}
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<meta name="description" content="{{ t.lead }}">
+<meta property="og:title" content="{{ site.title }}">
+<meta property="og:description" content="{{ t.lead }}">
+<meta property="og:image" content="{{ '/assets/logo/symba-app-icon-512.png' | absolute_url }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/logo/favicon.svg' | relative_url }}">
+<link rel="alternate icon" type="image/png" href="{{ '/assets/logo/favicon-64.png' | relative_url }}">
+<link rel="apple-touch-icon" href="{{ '/assets/logo/symba-app-icon-180.png' | relative_url }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+</head>
+<body>
+<nav>
+  <a href="{{ t.home | relative_url }}"><img src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40"></a>
+  <div class="links">
+    <a href="{{ t.home | relative_url }}#research">{{ t.nav[0] }}</a>
+    <a class="lang" lang="{% if page.lang == 'ko' %}en{% else %}ko{% endif %}" href="{{ o.home | relative_url }}">{{ t.other }}</a>
+  </div>
+</nav>
+<main>
+{{ content }}
+</main>
+<footer>
+  <img src="{{ '/assets/logo/symba-lab-right.svg' | relative_url }}" alt="symba, Symbiotic AI Lab, Konkuk University" height="38">
+</footer>
+</body>
+</html>

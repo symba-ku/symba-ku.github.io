@@ -1,0 +1,25 @@
+{%- assign t = site.data.t[page.lang] -%}
+<div class="g">
+  <section class="t ink s7 hero">
+    <p class="cap">{{ t.cap }}</p>
+    <div><h1>{{ t.tagline }}</h1><p class="lead">{{ t.lead }}</p></div>
+  </section>
+  <div class="t s5 lion">
+    {%- comment %} 달마다 계절 사자(달력 그림)로 바뀜. 주소 끝에 ?m=7 을 붙이면 그 달 그림을 미리 봄 {% endcomment %}
+    <img id="lion" src="{{ '/assets/logo/symba-symbol-tight.svg' | relative_url }}" alt="">
+    <script>(function(){var m=+new URLSearchParams(location.search).get('m');if(!(m>=1&&m<=12))m=new Date().getMonth()+1;var i=document.getElementById('lion');i.className='season';i.src="{{ '/assets/lions/lion-' | relative_url }}"+('0'+m).slice(-2)+'.svg'})()</script>
+    {%- comment %} symbiotic ai → symba. 누르면 멈춤/재생 {% endcomment %}
+    <button class="why" aria-label="symbiotic AI → symba" onclick="this.classList.toggle('paused')">
+      <span class="tx" aria-hidden="true"><i>symb</i><i class="x">iotic </i><i class="a">a</i><i class="x">i</i></span>
+      <span class="lg"><img src="{{ '/assets/logo/symba-wordmark.svg' | relative_url }}" alt=""></span>
+    </button>
+  </div>
+
+  {%- for r in t.research %}
+  <section class="t wht s4"{% if forloop.first %} id="research"{% endif %}>
+    <p class="cap">{{ t.nav[0] }} 0{{ forloop.index }}</p>
+    <h2>{{ r.title }}</h2>
+    <p>{{ r.text }}</p>
+  </section>
+  {%- endfor %}
+</div>

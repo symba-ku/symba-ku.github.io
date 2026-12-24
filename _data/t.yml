@@ -1,0 +1,29 @@
+# 화면 문구. en과 ko의 키를 똑같이 맞춥니다.
+en:
+  home: /
+  other: 한국어
+  nav: [Research]
+  cap: Symbiotic AI Lab · Konkuk University
+  tagline: AI that lives<br><em>with</em> people.
+  lead: "We study Human-Centered AI at the intersection of NLP, IR, and HCI. Our research examines how AI shapes human cognition and behavior, with the goal of improving models and systems to strengthen human capabilities and support responsible and safe use."
+  research:
+    - title: "Human–AI Interaction"
+      text: "Understanding how AI interactions shape human cognition, judgment, and collaborative performance."
+    - title: "Model Evaluation & Alignment"
+      text: "Evaluating model capabilities and behavior, and developing approaches to align AI systems with human goals and needs."
+    - title: "Responsible & Safe AI"
+      text: "Identifying and mitigating AI risks to support human agency and responsible, safe development and use."
+ko:
+  home: /ko/
+  other: English
+  nav: [연구]
+  cap: Symbiotic AI Lab · 건국대학교
+  tagline: 사람과 <em>함께</em><br>살아가는 AI.
+  lead: "자연어처리(NLP), 정보검색(IR), 인간–컴퓨터 상호작용(HCI)에 걸쳐 인간 중심 AI를 연구합니다. AI가 사람의 인지와 행동에 미치는 영향을 살피고, 사람의 역량을 키우면서 책임 있고 안전하게 쓰이도록 모델과 시스템을 개선합니다."
+  research:
+    - title: "인간–AI 상호작용"
+      text: "AI와의 상호작용이 사람의 인지와 판단, 협업 성과에 어떤 영향을 주는지 연구합니다."
+    - title: "모델 평가와 정렬"
+      text: "모델의 능력과 행동을 평가하고, AI 시스템이 사람의 목표와 필요에 맞게 작동하도록 하는 방법을 개발합니다."
+    - title: "책임 있고 안전한 AI"
+      text: "AI의 위험을 찾아 줄이고, 사람의 주도성을 지키면서 책임 있고 안전하게 개발하고 쓰이도록 합니다."
