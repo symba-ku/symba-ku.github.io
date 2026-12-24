@@ -6,6 +6,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+{%- comment %} 이 사이트가 어두운 화면을 직접 지원한다고 알림. 없으면 삼성 인터넷 등이 색을 제멋대로 다시 칠함(강제 다크) {% endcomment %}
+<meta name="color-scheme" content="light dark">
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
 <meta name="description" content="{{ t.lead }}">
 <meta property="og:title" content="{{ site.title }}">
