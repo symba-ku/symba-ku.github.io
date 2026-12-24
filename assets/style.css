@@ -97,12 +97,13 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 
 /* ── 좁은 화면 ── */
 @media(max-width:900px){
-  /* 로고는 작게 윗줄, 메뉴는 아랫줄. 왼쪽은 칸의 왼쪽 가장자리에 맞춤 */
-  nav{padding:18px 4px 4px;gap:2px;transition:margin .25s}
+  /* 로고는 작게 윗줄, 메뉴는 아랫줄. 둘 다 가운데 */
+  nav{padding:18px 4px 4px;gap:2px;justify-content:center;transition:margin .25s}
   nav>a img{height:30px;width:auto}
-  /* 메뉴가 넘치면 그 줄만 옆으로 밀고 오른쪽 끝을 흐리게 */
-  .links{flex:0 0 100%;height:36px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:1px 36px 1px 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
-  .th{margin:0;flex:none}
+  /* 메뉴가 넘치면 그 줄만 옆으로 밀고 양 끝을 흐리게. 가운데 정렬은 양 끝 auto 여백으로 (넘칠 때는 왼쪽부터 보임) */
+  .links{flex:0 0 100%;height:36px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:24px;padding:1px 36px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);transition:height .25s,padding .25s,opacity .2s}.links::-webkit-scrollbar{display:none}
+  .links>:first-child{margin-left:auto}
+  .th{margin:0 auto 0 0;flex:none}
   /* 아래로 내리면 메뉴 줄을 접음(.min 은 default.html 의 스크립트가 붙임). 접힌 높이만큼 아래 여백을 줘서 본문이 튀지 않게 함 */
   nav.min{margin-bottom:36px}
   nav.min .links{height:0;padding-top:0;padding-bottom:0;opacity:0}
