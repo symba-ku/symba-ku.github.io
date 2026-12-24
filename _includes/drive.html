@@ -20,10 +20,14 @@
 </section>
 {%- endif %}
 {%- if m.news or m.seminars or m.gallery %}
-<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><p></p><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button></dialog>
+{%- if m.gallery %}
+<dialog id="post" onclick="if(event.target===this)this.close()"><button class="x" aria-label="close" onclick="this.parentNode.close()">×</button><div class="pc"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+{%- endif %}
+<dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay"></iframe><img alt=""><button class="nv" data-d="-1" aria-label="previous">‹</button><button class="nv" data-d="1" aria-label="next">›</button></dialog>
 <script>
 (function(){
-var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img'),cap=dv.querySelector('p'),pics=[],cur=0;
+var SHEET="{{ site.sheet_id }}",KEY="{{ site.google_api_key }}",FOLDER="{{ site.gallery_folder_id }}",dv=document.getElementById('dv'),fr=dv.querySelector('iframe'),im=dv.querySelector('img'),pics=[],cur=0;
 function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function hide(n){n.closest('section').hidden=true}
 // Drive·Docs 링크는 새 창 대신 이 페이지 안에서 미리보기로 엶
@@ -48,23 +52,42 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
       li.append(el('span',c[0],'venue'),d);ul.append(li)})
   }).catch(function(){hide(ul)});
 });
-// 사진은 Drive 뷰어 대신 사진만 크게 띄움. 캡션은 Drive 파일의 '설명'. 사진·버튼·화살표 키로 넘김
-function show(n){cur=(n+pics.length)%pics.length;var f=pics[cur];im.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w2000';cap.textContent=f.description||'';dv.className='img';if(!dv.open)dv.showModal()}
+// 사진은 Drive 뷰어 대신 사진만 크게 띄움. 사진·버튼·화살표 키로 넘김
+function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
+function show(n){cur=(n+pics.length)%pics.length;im.src=thumb(pics[cur].id,2000);dv.className='img';if(!dv.open)dv.showModal()}
 im.onclick=function(){show(cur+1)};
 dv.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){show(cur+ +b.dataset.d)}});
 dv.addEventListener('keydown',function(e){if(dv.className&&(e.key=='ArrowRight'||e.key=='ArrowLeft')){e.preventDefault();show(cur+(e.key=='ArrowRight'?1:-1))}});
-var gal=document.getElementById('gal');
+// 갤러리: Drive 폴더 안의 하위 폴더 하나가 게시물 하나. 폴더 이름 "2026-12-25 제목", 안에 사진과 글(.md, 첫 줄 "# 제목")
+var gal=document.getElementById('gal'),post=document.getElementById('post'),API='https://www.googleapis.com/drive/v3/files';
+function ls(q,order){return fetch(API+'?pageSize=100&fields=files(id,name,mimeType)&orderBy='+order+'&key='+KEY+'&q='+encodeURIComponent(q+' and trashed=false')).then(function(r){return r.json()}).then(function(j){return j.files||[]})}
+function open(p){
+  var pc=post.querySelector('.pc'),g=el('div','','gal');pc.textContent='';pics=p.imgs;
+  pc.append(el('p',p.date,'cap'),el('h2',p.title));
+  if(p.body){var b=el('div','','md');if(window.marked)b.innerHTML=marked.parse(p.body);else b.textContent=p.body;pc.append(b)}
+  p.imgs.forEach(function(f,n){var a=el('a'),i=el('img');i.loading='lazy';i.alt='';i.src=thumb(f.id,800);a.href='#gallery';a.onclick=function(e){e.preventDefault();show(n)};a.append(i);g.append(a)});
+  pc.append(g);post.showModal();post.scrollTop=0;
+}
 if(gal){
   if(!KEY||!FOLDER)hide(gal);
-  else fetch('https://www.googleapis.com/drive/v3/files?orderBy=createdTime%20desc&pageSize=12&fields=files(id,description)&key='+KEY+'&q='+encodeURIComponent("'"+FOLDER+"' in parents and mimeType contains 'image/' and trashed=false"))
-  .then(function(r){return r.json()}).then(function(j){
-    if(!j.files||!j.files.length)return hide(gal);
-    j.files.forEach(function(f){
-      var a=el('a'),i=el('img');i.loading='lazy';i.alt='';i.src='https://drive.google.com/thumbnail?id='+f.id+'&sz=w800';
-      link(a,'https://drive.google.com/file/d/'+f.id+'/view');
-      i.alt=f.description||'';var n=pics.push(f)-1;
-      a.onclick=function(e){e.preventDefault();show(n)};
-      a.append(i);gal.append(a)})
+  else ls("'"+FOLDER+"' in parents and mimeType='application/vnd.google-apps.folder'",'name%20desc').then(function(dirs){
+    return Promise.all(dirs.slice(0,6).map(function(d){
+      return ls("'"+d.id+"' in parents",'name').then(function(fs){
+        var m=/^(\d{4}-\d{2}-\d{2})?\s*(.*)$/.exec(d.name.normalize('NFC')),md=fs.filter(function(f){return /\.md$/i.test(f.name)})[0];
+        var p={date:m[1]||'',title:m[2],body:'',imgs:fs.filter(function(f){return f.mimeType.indexOf('image/')==0})};
+        if(!md)return p;
+        return fetch(API+'/'+md.id+'?alt=media&key='+KEY).then(function(r){return r.ok?r.text():''}).then(function(t){
+          var h=/^\s*#\s+(.+)\n?/.exec(t);if(h){p.title=h[1].trim();t=t.slice(h[0].length)}
+          p.body=t.trim();return p})
+      })
+    }))
+  }).then(function(posts){
+    posts=posts.filter(function(p){return p.imgs.length||p.body});
+    if(!posts.length)return hide(gal);
+    posts.forEach(function(p){
+      var a=el('a','','gc');a.href='#gallery';a.onclick=function(e){e.preventDefault();open(p)};
+      if(p.imgs[0]){var i=el('img');i.loading='lazy';i.alt='';i.src=thumb(p.imgs[0].id,800);a.append(i)}
+      a.append(el('b',p.title),el('small',p.date+(p.imgs.length>1?' · '+p.imgs.length:'')));gal.append(a)})
   }).catch(function(){hide(gal)});
 }
 })();
