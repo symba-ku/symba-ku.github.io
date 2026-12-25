@@ -53,14 +53,15 @@ function items(name){
     var files=x[1].filter(function(f){return !x[0].some(function(r){return r.u.indexOf(f.id)>=0})});
     return files.concat(x[0]).sort(function(p,q){return p.d<q.d?1:p.d>q.d?-1:0}).map(function(i){i.k=nm(i.d+' '+i.t);return i})})
 }
-// 세미나 게시물의 자료 칸: 유튜브는 영상, Drive·Docs 는 미리보기, 그 밖의 주소는 버튼
+// 세미나 게시물의 자료 칸: 유튜브는 영상, Drive·Docs 는 첫 쪽 그림, 그 밖의 주소는 버튼
 function material(box,u,label){
-  var v=yt(u),f=el('iframe'),a=el('a',label+' ↗','btn');
+  var v=yt(u),m,f=el('iframe'),i=el('img'),c=el('a'),a=el('a',label+' ↗','btn');
   if(!/^https:\/\//.test(u))return;
   a.href=u;a.target='_blank';a.rel='noopener';
   f.allow='fullscreen; picture-in-picture';f.allowFullscreen=true;f.title=label;
   if(v){f.src=ytsrc(v);box.className='yt';box.append(f)}
-  else if(/^https:\/\/(drive|docs)\.google\.com\/.*\/d\/[\w-]+/.test(u)){f.src=u.replace(/(\/d\/[\w-]+).*$/,'$1/preview');box.className='doc';box.append(f);box.after(a)}
+  // 구글 미리보기 창 대신 첫 쪽 그림만 보여 주고, 누르면 파일을 새 창에서 엶. 그림이 없으면 버튼만 남음
+  else if(m=/^https:\/\/(?:drive|docs)\.google\.com\/.*\/d\/([\w-]+)/.exec(u)){c.href=u;c.target='_blank';c.rel='noopener';i.src=thumb(m[1],1600);i.alt=label;i.onerror=function(){c.remove()};c.append(i);box.className='doc';box.append(c);box.after(a)}
   else box.append(a)}
 document.querySelectorAll('[data-sheet]').forEach(function(ul){
   var page=ul.dataset.page,key=ul.dataset.post&&new URLSearchParams(location.search).get('s');
