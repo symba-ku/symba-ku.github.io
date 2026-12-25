@@ -25,7 +25,7 @@ en:
   join_how: If you are interested, email your CV and a few lines about what you would like to work on.
   join_btn: Email us
   cap: Symbiotic AI Lab · Konkuk University
-  tagline: AI that <span class="rot" data-words="lives,works,thinks">lives</span><br><em>with</em> people.  # data-words 의 낱말이 차례로 바뀜
+  tagline: AI that <span class="rot" data-words="lives,works,thinks,learns">lives</span><br><em>with</em> people.  # data-words 의 낱말이 차례로 바뀜
   lead: "We study Human-Centered AI at the intersection of NLP, IR, and HCI. Our research examines how AI shapes human cognition and behavior, with the goal of improving models and systems to strengthen human capabilities and support responsible and safe use."
   research:
     - title: "Human–AI Interaction"
@@ -60,7 +60,7 @@ ko:
   join_how: 관심이 있으면 이력서와 하고 싶은 연구를 간단히 적어 메일로 보내 주세요.
   join_btn: 메일 보내기
   cap: Symbiotic AI Lab · 건국대학교
-  tagline: 사람과 <em>함께</em><br><span class="rot" data-words="살아가는,일하는,생각하는">살아가는</span> AI.
+  tagline: 사람과 <em>함께</em><br><span class="rot" data-words="살아가는,일하는,생각하는,배우는">살아가는</span> AI.
   lead: "자연어처리(NLP), 정보검색(IR), 인간–컴퓨터 상호작용(HCI)에 걸쳐 인간 중심 AI를 연구합니다. AI가 사람의 인지와 행동에 미치는 영향을 살피고, 사람의 역량을 키우면서 책임 있고 안전하게 쓰이도록 모델과 시스템을 개선합니다."
   research:
     - title: "인간–AI 상호작용"
