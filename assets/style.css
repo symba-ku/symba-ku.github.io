@@ -108,7 +108,7 @@ div.doc img{display:block;width:100%;height:auto;border-radius:16px;outline:1px 
 /* ── 좁은 화면 ── */
 @media(max-width:900px){
   /* 로고는 작게 윗줄, 메뉴는 아랫줄. 둘 다 가운데 */
-  nav{padding:18px 4px 4px;gap:2px;justify-content:center;transition:margin .25s}
+  nav{padding:30px 4px 12px;gap:10px;justify-content:center;transition:margin .25s,padding .25s}
   /* 로고 그림(얼굴 + 글자)을 30px 높이로. 접힐 때는 폭을 얼굴만큼(33px)으로 줄여 글자를 가림 → 얼굴만 가운데로 옴 */
   nav>a{display:block;width:120px;overflow:hidden;transition:width .3s}
   nav>a img{height:30px;width:auto;max-width:none}
@@ -119,9 +119,9 @@ div.doc img{display:block;width:100%;height:auto;border-radius:16px;outline:1px 
   .links a{display:flex;align-items:center;height:34px}/* 누르는 영역 */
   .th{margin:0 auto 0 -8px;flex:none}
   /* 아래로 내리면 메뉴 줄을 접음(.min 은 default.html 의 스크립트가 붙임). 접힌 높이만큼 아래 여백을 줘서 본문이 튀지 않게 함 */
-  nav.min{margin-bottom:36px}
+  nav.min{padding:14px 4px 6px;margin-bottom:58px}/* 58 = 접힌 메뉴 36 + 줄어든 위아래 여백 22 */
   nav.min .links{height:0;padding-top:0;padding-bottom:0;opacity:0}
-  .t{scroll-margin-top:110px}
+  .t{scroll-margin-top:134px}
   .s4,.s5,.s6,.s7{grid-column:span 12}
   .hero{min-height:0}
   h2{margin-top:32px}
