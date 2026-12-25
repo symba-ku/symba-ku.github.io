@@ -45,6 +45,7 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .grn .btn:hover{background:#fff;color:var(--green);border-color:#fff}
 
 /* ── 맨 위 큰 칸 · 사자 칸 ── */
+.rot{display:inline-block;transition:opacity .35s,transform .35s}.rot.out{opacity:0;transform:translateY(.12em)}
 .hero{display:flex;flex-direction:column;justify-content:space-between;gap:72px;min-height:460px}
 .lead{font-size:clamp(17px,1.5vw,20px);max-width:36em;margin-top:24px;color:#d5d3cb}
 .lion{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.lion>img{width:min(60%,280px)}.lion>img.season{width:auto;height:clamp(230px,23vw,310px)}

@@ -5,6 +5,8 @@
   <section class="t ink {% if m.lion %}s7{% else %}s12{% endif %} hero">
     <p class="cap">{{ t.cap }}</p>
     <div><h1>{{ t.tagline }}</h1><p class="lead">{{ t.lead }}</p></div>
+    {%- comment %} 첫 문구의 낱말(.rot)을 data-words 순서로 바꿈. 움직임 줄이기 설정이면 첫 낱말 그대로 {% endcomment %}
+    <script>(function(){var s=document.querySelector('.rot');if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var w=s.dataset.words.split(','),i=0;setInterval(function(){s.classList.add('out');setTimeout(function(){s.textContent=w[i=(i+1)%w.length];s.classList.remove('out')},350)},2600)})()</script>
   </section>
 
   {%- if m.lion %}
