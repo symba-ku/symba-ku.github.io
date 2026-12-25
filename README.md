@@ -7,6 +7,7 @@ GitHub Pages builds this with Jekyll. Edit and push to `main`.
 News, seminars and the gallery are read from Google Drive each time a page opens.
 The Drive items live in one folder and are shared as "anyone with the link".
 
+- **Publications**: read from the `publications` tab of the sheet. That tab is a formula mirroring the public columns of a private sheet; edit the private sheet, never the tab. A row shows once "확인" and "랩 홈페이지" are ticked. `_data/publications.yml` is only the fallback shown when the sheet cannot be read.
 - **News**: add a row to the `news` tab of the sheet: date, text, link (optional), visible.
 - **Seminars**: add a row to the `seminars` tab: date, title, speaker, link to the material, visible.
   A Drive, Docs or YouTube link opens in a window on the page.

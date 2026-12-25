@@ -1,6 +1,6 @@
 {%- comment %} include.limit 이 있으면 최신 그만큼만 한 목록으로(홈), 없으면 전부를 연도별로 묶어서(논문 페이지) {% endcomment -%}
 {%- if include.limit %}
-<ul class="pubs">
+<ul class="pubs" data-pubs="{{ include.limit }}">
 {%- assign main = site.data.publications | where_exp: "p", "p.poster != true" %}
 {%- for p in main limit: include.limit %}
 {% include pub.html p=p %}
@@ -8,6 +8,7 @@
 </ul>
 {%- else %}
 {%- assign years = site.data.publications | group_by: "year" %}
+<div data-pubs="all">
 {%- for y in years %}
 <div class="yr"><h2>{{ y.name }}</h2>
 <ul class="pubs">
@@ -16,4 +17,6 @@
 {%- endfor %}
 </ul></div>
 {%- endfor %}
+</div>
 {%- endif %}
+{% include pubs-js.html %}
