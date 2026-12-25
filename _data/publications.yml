@@ -1,5 +1,6 @@
 # 논문 목록. 새 논문은 맨 위에 한 덩어리를 추가합니다. 홈에는 위에서 4편이 나옵니다.
 # 저자의 "Ryu, J."는 논문 페이지에서 굵게 나옵니다 (_includes/pub.html).
+# 포스터·extended abstract는 poster: true 를 붙입니다. 논문 페이지에는 나오고 홈의 최근 논문 칸에서는 빠집니다. 연도는 위에서부터 내림차순으로 둡니다.
 # venue는 본회의·Findings·short 구분을 그대로 적습니다.
 - title: "Feeling Right vs. Being Right: How AI Sycophancy Affects Value-Laden Deliberation"
   authors: Ryu, J., Kim, S., Eun, J., Kim, K., Oh, C., & Suh, B.
@@ -13,6 +14,20 @@
   year: 2026
   note: Short paper
   url: https://doi.org/10.1145/3805712.3809948
+- title: "From Objects to Influences: Rethinking Deletion in Learning-Based Systems"
+  authors: Ryu, J.*, Song, H.*, Kim, J., Park, K., & Suh, B.
+  venue: CHI EA 2026
+  year: 2026
+  note: Extended abstract
+  poster: true
+  url: https://doi.org/10.1145/3772363.3798494
+- title: "When Nurses Meet Vibe-Coding: Shifting from Problem Talk to Situated Specification in Participatory Design"
+  authors: Kim, J., Park, K., Ryu, J., Song, H., & Suh, B.
+  venue: CHI EA 2026
+  year: 2026
+  note: Extended abstract
+  poster: true
+  url: https://doi.org/10.1145/3772363.3798470
 - title: "Cinema Multiverse Lounge: Enhancing Film Appreciation via Multi-Agent Conversations"
   authors: Ryu, J.*, Kim, K.*, Heo, D., Song, H., Oh, C., & Suh, B.
   venue: CHI 2025
@@ -39,3 +54,24 @@
   venue: Findings of EMNLP 2024
   year: 2024
   url: https://aclanthology.org/2024.findings-emnlp.668/
+- title: "Exploring the Impact of User-Participated Customization in Experiencing Chatbot Failure"
+  authors: Song, H., Kim, K., Kim, K., Ryu, J., & Suh, B.
+  venue: CHI EA 2024
+  year: 2024
+  note: Extended abstract
+  poster: true
+  url: https://dl.acm.org/doi/full/10.1145/3613905.3651102
+- title: "An Analysis of Social Features Associated with Room Sales of Airbnb"
+  authors: Lee, D., Hyun, W., Ryu, J., Lee, W. J., Rhee, W., & Suh, B.
+  venue: CSCW 2015 Companion
+  year: 2015
+  note: Poster
+  poster: true
+  url: https://dl.acm.org/doi/abs/10.1145/2685553.2699011
+- title: "Research on Browsing Experience of Smartphone Applications"
+  authors: Ryu, J., Kim, Y., & Suh, B.
+  venue: HCI Korea 2014
+  year: 2014
+  note: Poster
+  poster: true
+  url: https://dl.acm.org/doi/10.5555/2729485.2729538

@@ -1,7 +1,8 @@
 {%- comment %} include.limit 이 있으면 최신 그만큼만 한 목록으로(홈), 없으면 전부를 연도별로 묶어서(논문 페이지) {% endcomment -%}
 {%- if include.limit %}
 <ul class="pubs">
-{%- for p in site.data.publications limit: include.limit %}
+{%- assign main = site.data.publications | where_exp: "p", "p.poster != true" %}
+{%- for p in main limit: include.limit %}
 {% include pub.html p=p %}
 {%- endfor %}
 </ul>
