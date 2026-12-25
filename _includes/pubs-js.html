@@ -7,14 +7,14 @@ function sig(n){return n.textContent.replace(/\s+/g,'')+[].map.call(n.querySelec
 function row(p,full){
   var li=el('li'),d=el('div'),a=el('a',p.t);
   if(/^https:\/\//.test(p.u))a.href=p.u;
-  d.append(a);if(p.n)d.append(' · ',el('b',p.n));
+  d.append(a);if(p.n)d.append(' · ',p.aw?el('b',p.n):el('span',p.n,'kind'));
   if(full){var s=el('small');p.a.split('Ryu, J.').forEach(function(x,i){if(i)s.append(el('b','Ryu, J.'));s.append(x)});d.append(s)}
   li.append(el('span',p.v,'venue'),d);return li}
 fetch('https://docs.google.com/spreadsheets/d/{{ site.sheet_id }}/gviz/tq?tqx=out:json&headers=1&sheet=publications').then(function(r){return r.text()}).then(function(s){
   // 칸 순서: 연도, 종류, 세부 구분, 제목, 저자, 학회 약칭, 학회 정식 명칭, 수상, 링크, 랩 홈페이지, 개인 홈페이지
   var ps=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.map(function(r){
     var c=r.c,g=function(i){return c[i]&&c[i].v!=null?String(c[i].v):''},sub=g(2);
-    return {y:g(0),poster:g(1)=='포스터·초록',n:g(7)||(sub=='Full paper'||sub=='Findings'?'':sub),t:g(3),a:g(4),v:g(5),u:g(8),lab:!!c[9]&&String(c[9].v).toUpperCase()=='TRUE'}
+    return {aw:!!g(7),y:g(0),poster:g(1)=='포스터·초록',n:g(7)||(sub=='Full paper'||sub=='Findings'?'':sub),t:g(3),a:g(4),v:g(5),u:g(8),lab:!!c[9]&&String(c[9].v).toUpperCase()=='TRUE'}
   }).filter(function(p){return p.lab&&p.t&&/^\d{4}$/.test(p.y)});
   if(!ps.length)return;
   document.querySelectorAll('[data-pubs]').forEach(function(box){

@@ -7,7 +7,8 @@
 /* ── 바탕 ── */
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font-family:Outfit,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-weight:300;line-height:1.5;word-break:keep-all;max-width:1440px;margin:0 auto;padding:0 clamp(16px,2.8vw,40px) 40px;-webkit-font-smoothing:antialiased}
+body{font-family:Outfit,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg);font-weight:300;line-height:1.5;word-break:keep-all;max-width:1440px;margin:0 auto;padding:0 clamp(16px,2.8vw,40px) 40px;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1}/* 내용이 짧은 쪽에서도 바닥글이 화면 맨 아래에 오게 */
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 h1{font-size:clamp(44px,6.2vw,88px);font-weight:500;line-height:1.05;letter-spacing:-.02em}
@@ -34,7 +35,7 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 /* ── 칸 (12열 격자) ── */
 .g{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
 .t{border-radius:28px;padding:clamp(24px,2.6vw,36px);background:var(--paper);scroll-margin-top:96px}
-.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s12{grid-column:span 12}
+.s4 h2{margin-top:28px}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s12{grid-column:span 12}
 .t p{font-size:17px}
 .t p.cap{font-size:13px}.t p.muted{font-size:15px}
 .t p.big{font-size:clamp(26px,2.5vw,36px);font-weight:500;line-height:1.15;max-width:26em;margin:16px 0 20px}
@@ -74,9 +75,13 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .pubs a{padding:6px 0}/* 누르는 영역만 키움 (글줄 높이는 그대로) */
 .pubs a:hover{text-decoration:underline;text-underline-offset:3px}
 .pubs b{font-weight:600}
+.pubs .kind{color:var(--muted)}/* 논문 종류(Short paper, Poster …)는 흐리게, 수상만 굵게 */
 .pubs small{display:block;font-size:15px;font-weight:300;color:var(--muted);margin-top:2px}
 .yr h2{font-size:22px;font-weight:500;margin-top:30px}.yr:first-of-type h2{margin-top:0}/* 논문 페이지의 연도 묶음 */
 .venue{width:150px;flex:none;font-size:13px;letter-spacing:.06em;font-weight:500;text-transform:uppercase}
+
+/* 홈의 소식·세미나 칸: 줄 수가 달라도 줄을 고르게 늘려 칸 아래가 비지 않게 */
+@media(min-width:901px){.s6{display:flex;flex-direction:column}.s6 .pubs{flex:1;display:flex;flex-direction:column}.s6 .pubs li{flex:1;align-items:center}.s6 .btn{align-self:flex-start}}
 
 /* ── 구성원 ── */
 .pi{display:flex;gap:20px;align-items:flex-start;margin-top:26px}.pi h2{margin:0 0 6px}.pi p{margin-bottom:8px}
@@ -92,7 +97,7 @@ a.gb.cap{display:inline-block;margin-bottom:12px}
 .gal a{cursor:zoom-in}
 .gal .ph{display:block;aspect-ratio:4/3}/* 사진을 기다리는 동안의 자리 칸. 보이지 않고 자리만 잡아 둠 (채워질 때 화면이 밀리지 않게) */
 .gal a.gc{cursor:pointer}.gal b{display:block;margin-top:10px;font-size:17px;font-weight:500}.gal small{font-size:13px;color:var(--muted)}
-.md{margin-bottom:22px}.md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}.md ul,.md ol{padding-left:22px}.md a{text-decoration:underline;text-underline-offset:3px}.md img{max-width:100%}.md h2,.md h3{font-size:22px;margin:26px 0 10px}.md code{font-size:.9em}
+.md{margin-bottom:22px}.md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}.md ul,.md ol{padding-left:22px}.md a{text-decoration:underline;text-underline-offset:3px}.md img{max-width:100%;border-radius:16px}article .md{max-width:720px}/* 블로그 글은 읽기 좋은 폭으로 */.md h2,.md h3{font-size:22px;margin:26px 0 10px}.md code{font-size:.9em}
 
 /* ── 미리보기 창: Drive 문서를 iframe 으로 띄움 (사진 크게 보기는 PhotoSwipe) ── */
 #dv{width:min(1000px,92vw);height:82vh;margin:auto;padding:0;border:0;border-radius:20px;overflow:hidden;outline:0}#dv::backdrop{background:rgba(8,11,14,.78)}#dv iframe{width:100%;height:100%;border:0}

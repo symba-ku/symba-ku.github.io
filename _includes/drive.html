@@ -4,13 +4,13 @@
 {%- if m.news %}
 <section class="t wht {% if m.seminars %}s6{% else %}s12{% endif %}" id="news">
   <p class="cap">{{ t.news }}</p>
-  <ul class="pubs" data-sheet="news"></ul>
+  <ul class="pubs" data-sheet="news" data-limit="4"></ul>
 </section>
 {%- endif %}
 {%- if m.seminars %}
 <section class="t wht {% if m.news %}s6{% else %}s12{% endif %}" id="seminars">
   <p class="cap">{{ t.seminars }}</p>
-  <ul class="pubs" data-sheet="seminars" data-page="{{ t.sem | relative_url }}"></ul>
+  <ul class="pubs" data-sheet="seminars" data-limit="4" data-page="{{ t.sem | relative_url }}"></ul>
   <a class="btn" href="{{ t.sem | relative_url }}">{{ t.sem_all }} →</a>
 </section>
 {%- endif %}

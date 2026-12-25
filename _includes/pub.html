@@ -1,4 +1,5 @@
 {%- comment %} 논문 한 줄. include.p = 논문, include.full 이면 저자까지 {% endcomment -%}
+{%- assign kinds = "Short paper,Extended abstract,Poster" | split: "," -%}
   <li><span class="venue">{{ include.p.venue }}</span>
-    <div><a href="{{ include.p.url }}">{{ include.p.title }}</a>{% if include.p.note %} · <b>{{ include.p.note }}</b>{% endif %}
+    <div><a href="{{ include.p.url }}">{{ include.p.title }}</a>{% if include.p.note %} · {% if kinds contains include.p.note %}<span class="kind">{{ include.p.note }}</span>{% else %}<b>{{ include.p.note }}</b>{% endif %}{% endif %}
     {%- if include.full %}<small>{{ include.p.authors | replace: 'Ryu, J.', '<b>Ryu, J.</b>' }}</small>{% endif %}</div></li>
