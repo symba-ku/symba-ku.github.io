@@ -1,4 +1,5 @@
 # 논문 목록. 새 논문은 맨 위에 한 덩어리를 추가합니다. 홈에는 위에서 4편이 나옵니다.
+# 저자의 "Ryu, J."는 논문 페이지에서 굵게 나옵니다 (_includes/pub.html).
 # venue는 본회의·Findings·short 구분을 그대로 적습니다.
 - title: "Feeling Right vs. Being Right: How AI Sycophancy Affects Value-Laden Deliberation"
   authors: Ryu, J., Kim, S., Eun, J., Kim, K., Oh, C., & Suh, B.
