@@ -1,6 +1,7 @@
 # 화면 문구. en과 ko의 키를 똑같이 맞춥니다.
 en:
   home: /
+  home_label: Home
   other: 한국어
   nav: [Research, Publications, People, Join]
   pubs: /publications/
@@ -36,6 +37,7 @@ en:
       text: "Identifying and mitigating AI risks to support human agency and responsible, safe development and use."
 ko:
   home: /ko/
+  home_label: 홈
   other: English
   nav: [연구, 논문, 구성원, 모집]
   pubs: /ko/publications/
