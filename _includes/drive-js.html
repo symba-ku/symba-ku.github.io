@@ -139,7 +139,7 @@ if(gal){
   if(!KEY||!FOLDER)hide(gal);
   else{
     var id=gal.dataset.post&&new URLSearchParams(location.search).get('p');if(!/^[\w-]+$/.test(id))id='';
-    // 지난번에 받은 결과를 먼저 그리고, 새로 받은 것이 다르면 바꿔 그림. 처음이면 회색 자리 칸
+    // 지난번에 받은 결과를 먼저 그리고, 새로 받은 것이 다르면 바꿔 그림. 처음이면 빈 자리 칸
     var k='gal:'+(id||gal.dataset.limit),old='';
     try{old=localStorage.getItem(k)||'';if(old)draw(JSON.parse(old))}catch(e){old=''}
     // 자리 칸은 보여 줄 개수만큼, 카드와 같은 크기로 잡아 둠 (채워질 때 화면이 밀리지 않게)
