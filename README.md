@@ -5,7 +5,7 @@ GitHub Pages builds this with Jekyll. Edit and push to `main`.
 ## Posting content (no commit needed)
 
 News and publications are read from a Google Sheet each time a page opens. The sheet is shared as "anyone with the link".
-Seminars, gallery posts and blog posts are notes in this repository: see the next section. The `seminars` and `gallery` tabs of the sheet are no longer read.
+Seminars, gallery posts and blog posts are notes in this repository: see the next section. The sheet has no tabs for them.
 
 - **Publications**: read from the `publications` tab of the sheet. That tab is a formula mirroring the public columns of a private sheet; edit the private sheet, never the tab. A row shows once "확인" and "랩 홈페이지" are ticked. `_data/publications.yml` is only the fallback shown when the sheet cannot be read.
 - **Coauthors**: the `coauthors` tab (also a mirror of the private sheet) lists one person per row: ID, short name, full name, Korean name, affiliation, homepage, Google Scholar, ORCID, show. Each paper's "저자 ID" cell lists those IDs in author order (`me` for the lab's own author, `*` after an ID for equal contribution; the author line itself is generated from these IDs by a formula in the private sheet), which is how two people with the same short name are told apart. Names then link to the first of homepage / Scholar / ORCID and show a card with the papers written together. If the number of IDs differs from the number of authors, that paper's names stay plain text.
