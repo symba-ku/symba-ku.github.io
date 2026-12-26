@@ -17,7 +17,7 @@ defaults:
   - scope: {type: gallery}
     values: {layout: post, lang: ko, gal: true}
   - scope: {type: seminars}
-    values: {layout: post, lang: ko}
+    values: {layout: post, lang: ko, sem: true}
 
 # 소식과 논문은 Google 시트에서, 갤러리 사진은 글의 source 에 적은 Drive 폴더에서 읽습니다. 모두 "링크가 있는 모든 사용자" 공개여야 합니다.
 sheet_id: 1HV8oUBjwAgKT9Pvc-DYEjkEOfRQlKwYnQxKKTOdOu8s  # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, publications, coauthors

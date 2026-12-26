@@ -28,6 +28,7 @@
     {%- assign n = site.data.t %}
     <a href="{{ t.home | relative_url }}"{% if page.url == t.home %} aria-current="page"{% endif %} lang="en">{{ n.home_label }}</a>
     {% if m.publications %}<a href="{{ t.pubs | relative_url }}"{% if page.pubs %} aria-current="page"{% endif %} lang="en">{{ n.nav[1] }}</a>{% endif %}
+    {% if m.seminars %}<a href="{{ t.sem | relative_url }}"{% if page.sem %} aria-current="page"{% endif %} lang="en">{{ n.seminars }}</a>{% endif %}
     {% if m.gallery %}<a href="{{ t.gal | relative_url }}"{% if page.gal %} aria-current="page"{% endif %} lang="en">{{ n.gallery }}</a>{% endif %}
     {% if m.blog %}<a href="{{ t.blog_url | relative_url }}"{% if page.blog %} aria-current="page"{% endif %} lang="en">{{ n.blog }}</a>{% endif %}
     {% if m.people %}<a href="{{ t.home | relative_url }}#people" lang="en">{{ n.nav[2] }}</a>{% endif %}
