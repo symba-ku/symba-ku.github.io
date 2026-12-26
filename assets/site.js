@@ -582,11 +582,29 @@ window.symba = (function () {
     // 글자 속 문법: %%메모%%, ![[사진|폭]], [[글|표시]], ==강조==, ![설명|폭](주소). 코드 안은 건드리지 않음
     const re =
       /%%[\s\S]*?%%|!\[\[([^\]|]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|(\d+))?\]\]|\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|==([^=\n]+)==|!\[([^\]|]*)\|(\d+)\]\(([^)\s]+)\)/gi;
-    const walker = document.createTreeWalker(md, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    let n;
-    while ((n = walker.nextNode())) if (!n.parentElement.closest('code,pre')) texts.push(n);
-    texts.forEach((n) => {
+    const textNodes = () => {
+      const walker = document.createTreeWalker(md, NodeFilter.SHOW_TEXT);
+      const out = [];
+      let n;
+      while ((n = walker.nextNode())) if (!n.parentElement.closest('code,pre')) out.push(n);
+      return out;
+    };
+    // ==_기울임_== 처럼 강조 안에 다른 꾸밈이 있으면 여는 ==와 닫는 ==가 서로 다른 글자 조각에 놓임: 그 사이를 통째로 감쌈
+    textNodes().forEach((a) => {
+      if (a.textContent.split('==').length % 2) return; // ==가 홀수 개일 때만 짝 없는 여는 표시가 있음
+      let b = a.nextSibling;
+      while (b && !(b.nodeType == 3 && b.textContent.includes('=='))) b = b.nextSibling;
+      if (!b) return;
+      const r = document.createRange();
+      r.setStart(a, a.textContent.lastIndexOf('=='));
+      r.setEnd(b, b.textContent.indexOf('==') + 2);
+      const mark = el('mark');
+      mark.append(r.extractContents());
+      mark.firstChild.textContent = mark.firstChild.textContent.slice(2);
+      mark.lastChild.textContent = mark.lastChild.textContent.slice(0, -2);
+      r.insertNode(mark);
+    });
+    textNodes().forEach((n) => {
       const s = n.textContent;
       re.lastIndex = 0;
       if (!re.test(s)) return;
