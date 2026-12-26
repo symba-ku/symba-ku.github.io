@@ -2,9 +2,10 @@
 title: 블로그 글 쓰는 법
 date: 2026-12-25
 updated: 2026-12-26
-tags: [안내]
+tags:
+  - 안내
 description: symba 블로그에 글을 쓰는 방법과 쓸 수 있는 문법
-published: true
+published: false
 ---
 
 이 글은 모양을 보기 위한 샘플입니다. `_blog/sample.md` 파일을 지우면 사라집니다.

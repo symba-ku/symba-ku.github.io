@@ -4,7 +4,7 @@ tags:
   - lab
   - symba
 description: 그냥 한 번 작성해보는 것
-published: true
+published: false
 date: 2026-12-26
 updated: 2026-12-27
 ---
