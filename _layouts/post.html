@@ -1,0 +1,37 @@
+---
+layout: default
+---
+{%- assign t = site.data.t[page.lang] -%}
+{% if site.data.modules.blog %}<div class="g"><article class="t s12"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><p class="cap">{{ page.date | date: '%Y-%m-%d' }}</p><h1 class="h">{{ page.title }}</h1><div class="md">{{ content | replace: 'src="../assets/', 'src="/assets/' | replace: 'src="assets/', 'src="/assets/' }}</div></article></div>
+{%- comment %} 사진: Obsidian 이 적는 assets/… 경로를 위에서 /assets/… 로 고침. 영상: 유튜브 주소만 있는 줄을 16:9 영상으로 바꿈 {% endcomment %}
+<script>/* Obsidian 문법 중 kramdown 이 모르는 것을 여기서 바꿈: ![[사진.png|폭]], [[다른 글|표시]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…), Drive 공유 링크 사진 */
+(function(){var md=document.querySelector('.md');if(!md)return;
+var POSTS={ {% for p in site.posts %}{{ p.path | split: '/' | last | remove: '.md' | jsonify }}:{{ p.url | relative_url | jsonify }},{{ p.title | jsonify }}:{{ p.url | relative_url | jsonify }},{% endfor %} };
+function E(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+md.querySelectorAll('img').forEach(function(i){var m=/^(.*)\|(\d+)$/.exec(i.alt);if(m){i.alt=m[1];i.style.width=m[2]+'px'}});
+// shortcut: 콜아웃 제목 줄에 굵게·링크 같은 꾸밈이 있으면 제목이 잘릴 수 있음. 그런 글이 생기면 고침
+md.querySelectorAll('blockquote').forEach(function(q){var p=q.firstElementChild,t=p&&p.firstChild,re=/^\[!(\w+)\][+-]?[ \t]*([^\n]*)\n?/,m=t&&t.nodeType==3&&re.exec(t.textContent);if(!m)return;
+  t.textContent=t.textContent.replace(re,'');q.className='callout';q.prepend(E('b',m[2].trim()||m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()));if(!p.textContent.trim()&&!p.children.length)p.remove()});
+// kramdown 은 | 가 든 줄을 표로 바꿔 버림. 머리글 없는 표 안에 [[ 나 ![ 가 있으면 원래 글줄로 되돌림 (shortcut: 그런 글자가 든 진짜 표는 머리글 줄을 넣어야 표로 남음)
+md.querySelectorAll('table').forEach(function(t){if(t.tHead||!/\[\[|!\[/.test(t.textContent))return;var p=E(t.parentElement.closest('li')?'span':'p');
+  t.querySelectorAll('tr').forEach(function(r,i){if(i)p.append(' ');[].forEach.call(r.cells,function(c,j){if(j)p.append('|');p.append.apply(p,[].slice.call(c.childNodes))})});
+  p.normalize();t.replaceWith(p)});
+var w=document.createTreeWalker(md,NodeFilter.SHOW_TEXT),ns=[],n,re=/%%[\s\S]*?%%|!\[\[([^\]|]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|(\d+))?\]\]|\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|==([^=\n]+)==|!\[([^\]|]*)\|(\d+)\]\(([^)\s]+)\)/gi;
+while(n=w.nextNode())if(!n.parentElement.closest('code,pre'))ns.push(n);
+ns.forEach(function(n){var s=n.textContent,f=document.createDocumentFragment(),at=0,m;re.lastIndex=0;if(!re.test(s))return;re.lastIndex=0;
+  while(m=re.exec(s)){f.append(s.slice(at,m.index));at=re.lastIndex;
+    if(m[1]){var i=E('img'),u=m[1].trim().replace(/^\//,'');i.src={{ '/' | relative_url | jsonify }}+encodeURI(u.indexOf('/')<0?'assets/blog/'+u:u);i.alt='';if(m[2])i.style.width=m[2]+'px';f.append(i)}
+    else if(m[3]){var k=m[3].trim().replace(/\.md$/,'').replace(/^.*\//,''),a=E('a',m[4]||m[3]);if(POSTS[k]){a.href=POSTS[k];f.append(a)}else f.append(m[4]||m[3])}
+    else if(m[5])f.append(E('mark',m[5]))
+    else if(m[8]){var g=E('img');g.src=/^https?:/.test(m[8])?m[8]:{{ '/' | relative_url | jsonify }}+m[8].replace(/^(?:\.\.\/|\/)+/,'');g.alt=m[6];g.style.width=m[7]+'px';f.append(g)}}
+  f.append(s.slice(at));n.replaceWith(f)});
+// Drive 공유 링크로 넣은 사진: ![설명](링크) 는 사진 주소로 바꾸고, 링크만 적힌 줄은 그 파일의 그림(문서는 첫 쪽)으로 바꿈
+// 파일이 "링크가 있는 모든 사용자" 공개여야 보임. 안 보이면 링크 글자로 남김
+function did(u){var m=/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#\s]*&)?id=)([\w-]+)/.exec(u);return m&&'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w2000'}
+md.querySelectorAll('img').forEach(function(i){var u=did(i.getAttribute('src')||'');if(u)i.src=u});
+md.querySelectorAll('p').forEach(function(p){var t=p.textContent.trim(),u=!p.querySelector('img')&&/^\S+$/.test(t)&&did(t);if(!u)return;
+  var a=E('a'),i=E('img');a.href=t;a.target='_blank';a.rel='noopener';i.src=u;i.alt='';i.onerror=function(){a.textContent=t};a.append(i);p.replaceChildren(a)})})();
+document.querySelectorAll('.md p').forEach(function(p){var m=/^(?:https:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})\S*$/.exec(p.textContent.trim());if(!m)return;var d=document.createElement('div'),f=document.createElement('iframe');d.className='yt';f.src='https://www.youtube-nocookie.com/embed/'+m[1];f.title='YouTube';f.loading='lazy';f.allow='fullscreen; picture-in-picture';f.allowFullscreen=true;d.append(f);p.replaceWith(d)})</script>
+{%- comment %} 수식: 글에 $$ … $$ 로 쓰면 kramdown 이 \( \) · \[ \] 로 바꾸고 MathJax 가 그림 {% endcomment %}
+<script>/* Obsidian 처럼 $ 하나로 감싼 글줄 수식도 받음 */MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']]}}</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}

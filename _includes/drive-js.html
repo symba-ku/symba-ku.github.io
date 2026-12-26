@@ -1,4 +1,4 @@
-{%- comment %} 소식·세미나·블로그(Google 시트)와 갤러리(Drive 폴더)를 읽어 채우는 스크립트 + 크게 보기 창. ID는 _config.yml {% endcomment -%}
+{%- comment %} 소식·세미나(Google 시트)와 갤러리(Drive 폴더)를 읽어 채우는 스크립트 + 크게 보기 창. ID는 _config.yml {% endcomment -%}
 <dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>
 {%- if include.post %}
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
@@ -22,14 +22,14 @@ function link(a,url){
   if(src)a.onclick=function(e){e.preventDefault();fr.src=src;dv.className=v?'yt':'';dv.showModal()};
 }
 dv.addEventListener('close',function(){fr.src='about:blank';dv.className=''});
-function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+name).then(function(r){return r.text()}).then(function(s){var t=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table;t.rows.head=t.cols[0]&&t.cols[0].label;return t.rows})}
+function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json&headers=1&sheet='+name).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows})}
 // '보이기' 체크가 꺼진 칸인지. 체크박스가 없는 빈 칸은 켜진 것으로 봄
 function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
 // 날짜 칸을 2026-12-25 로. 시트에서 날짜 서식이면 값이 Date(2026,11,25)(달은 0부터)로, 글자면 쓴 그대로 옴
 function day(c){if(!c)return '';var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v);return m?m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2):String(c.f||c.v||'')}
-// Obsidian 문법 중 marked 가 모르는 것을 바꿈: [[글|표시]], ![[경로/사진.png|폭]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…)
-// urls 는 글 이름·제목 → 주소 (블로그에서만 넘김. 없으면 [[글]] 은 글자로 남음)
-function obs(md,urls){
+// 세미나·갤러리 글에서 Obsidian 문법 중 marked 가 모르는 것을 바꿈: ![[경로/사진.png|폭]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…)
+// [[글|표시]] 는 이을 곳이 없으므로 표시 글자만 남김. 블로그 글(_posts)은 _layouts/post.html 이 따로 처리함
+function obs(md){
   md.querySelectorAll('img').forEach(function(i){var m=/^(.*)\|(\d+)$/.exec(i.alt);if(m){i.alt=m[1];i.style.width=m[2]+'px'}});
   // shortcut: 콜아웃 제목 줄에 굵게·링크 같은 꾸밈이 있으면 제목이 잘릴 수 있음. 그런 글이 생기면 고침
   md.querySelectorAll('blockquote').forEach(function(q){var p=q.firstElementChild,t=p&&p.firstChild,re=/^\[!(\w+)\][+-]?[ \t]*([^\n]*)\n?/,m=t&&t.nodeType==3&&re.exec(t.textContent);if(!m)return;
@@ -38,14 +38,13 @@ function obs(md,urls){
   while(x=w.nextNode())if(!x.parentElement.closest('code,pre'))ns.push(x);
   ns.forEach(function(x){var s=x.textContent,f=document.createDocumentFragment(),at=0,m;re.lastIndex=0;if(!re.test(s))return;re.lastIndex=0;
     while(m=re.exec(s)){f.append(s.slice(at,m.index));at=re.lastIndex;
-      // 블로그 글의 사진은 스크립트가 이미 공개 주소로 바꿔 둠. 여기 남는 것은 사이트 안 경로(assets/…)이거나 못 찾은 사진(글자로 둠)
+      // 사진은 사이트 안 경로(assets/…)로 적은 것만 그림. 이름만 적은 것은 찾을 곳이 없어 글자로 둠
       if(m[1]){var u=m[1].trim().replace(/^\//,'');if(u.indexOf('/')<0)f.append(m[0]);else{var i=el('img');i.src={{ '/' | relative_url | jsonify }}+encodeURI(u);i.alt='';if(m[2])i.style.width=m[2]+'px';f.append(i)}}
-      // [[폴더/글]] 처럼 경로로 적혀도 그 안의 어느 마디든 글 이름·제목과 같으면 이음
-      else if(m[3]){var to=[m[3]].concat(m[3].split('/')).map(function(k){return urls[nm(k.replace(/\.md$/,''))]}).filter(Boolean)[0],a=el('a',m[4]||m[3]);if(to){a.href=to;f.append(a)}else f.append(m[4]||m[3])}
+      else if(m[3])f.append(m[4]||m[3])
       else if(m[5])f.append(el('mark',m[5]))}
     f.append(s.slice(at));x.replaceWith(f)})}
 // 글(마크다운)을 n 에 채움. 순서: 수식을 빼 둠 → marked → 정제(DOMPurify: 스크립트·이벤트 속성 제거) → 수식 되돌림 → Obsidian 문법 → 유튜브 → 수식 그리기
-function fillmd(n,body,urls){
+function fillmd(n,body){
   if(!window.marked||!window.DOMPurify){n.textContent=body;return}
   // 수식($…$, $$…$$)은 marked 가 _ 나 \ 를 건드리지 않게 빼 둠. 코드 구간(`…`, ```…```) 안의 $ 는 그대로 둠
   var math=[],b=body.replace(/(```[\s\S]*?```|`[^`\n]*`)|\$\$[\s\S]+?\$\$|\$[^\s$](?:[^$\n]*[^\s$])?\$/g,function(m,code){if(code)return m;math.push(m);return '⟦'+(math.length-1)+'⟧'})
@@ -54,7 +53,7 @@ function fillmd(n,body,urls){
   n.innerHTML=DOMPurify.sanitize(marked.parse(b)).replace(/⟦(\d+)⟧/g,function(_,i){
     // MathJax 에는 \( \) · \[ \] 로만 넘김: $ 를 수식 표시로 켜 두면 "$5 and $10" 같은 돈 표기도 수식이 됨
     var m=math[i],k=m.slice(0,2)=='$$'?2:1;return (k>1?'\\[':'\\(')+m.slice(k,-k).replace(/&/g,'&amp;').replace(/</g,'&lt;')+(k>1?'\\]':'\\)')});
-  obs(n,urls||{});
+  obs(n);
   n.querySelectorAll('p').forEach(function(p){var u=p.textContent.trim(),v=/^\S+$/.test(u)&&yt(u);if(!v)return;
     var d=el('div','','yt'),f=el('iframe');f.src=ytsrc(v);f.title='YouTube';f.loading='lazy';f.allow='fullscreen; picture-in-picture';f.allowFullscreen=true;d.append(f);p.replaceWith(d)});
   // 수식이 있는 글에서만 MathJax 를 불러옴. 이미 있으면 이 글만 다시 그림
@@ -118,25 +117,6 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
       d.append(a);if(i.s)d.append(el('small',i.s));
       li.append(el('span',i.d,'venue'),d);ul.append(li)})})
 });
-// 블로그: 시트 blog 탭(slug, date, title, body)의 한 줄이 글 하나. Drive 의 blog 폴더에 쓴 글을 _apps-script/blog-sync.gs 가 옮겨 적음
-// 목록, 또는 ?p=slug 인 글 하나
-var blog=document.getElementById('blog');
-if(blog)tab('blog').then(function(rows){
-  if(rows.head!='slug')throw 0;// blog 탭이 없으면 gviz 가 첫 탭을 주므로 머리글로 확인
-  var ps=rows.map(function(r){var c=r.c.map(function(x){return x&&x.v!=null?String(x.v):''});return {k:nm(c[0]),d:day(r.c[1]),t:c[2],b:c[3]}}).filter(function(p){return p.k&&p.t}).sort(function(p,q){return p.d<q.d?1:p.d>q.d?-1:0}),
-      url=function(p){return blog.dataset.page+'?p='+encodeURIComponent(p.k)},key=new URLSearchParams(location.search).get('p'),one=key&&ps.filter(function(p){return p.k==nm(key)})[0],urls={};
-  if(!one){
-    if(!ps.length)return hide(blog);
-    return ps.forEach(function(p){var li=el('li'),d=el('div'),a=el('a',p.t);a.href=url(p);d.append(a);li.append(el('span',p.d,'venue'),d);blog.append(li)})}
-  ps.forEach(function(p){urls[p.k]=urls[nm(p.t)]=url(p)});
-  blog.hidden=true;
-  document.getElementById('bd').textContent=one.d;
-  document.getElementById('bt').textContent=one.t;
-  document.title=one.t+' · symba';
-  fillmd(document.getElementById('bm'),one.b,urls);
-  document.querySelectorAll('.gb').forEach(function(b){b.hidden=false});
-  var l=document.querySelector('a.lang');if(l.href.indexOf('?')<0)l.href+='?p='+encodeURIComponent(one.k);// 언어를 바꿔도 같은 글로
-}).catch(function(){hide(blog)});
 // 사진 크게 보기는 PhotoSwipe 에 맡김 (밀어서 넘기기·확대·키보드·닫기). 큰 사진이 오기 전에는 격자에서 받은 작은 사진을 보여 줌
 function thumb(id,w){return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w}
 function show(n){new PhotoSwipe({index:n,bgOpacity:.85,padding:{top:56,bottom:32,left:16,right:16},dataSource:pics.map(function(f){return {src:thumb(f.id,2000),msrc:thumb(f.id,800),width:f.w||1600,height:f.h||1200,alt:''}})}).init()}

@@ -101,7 +101,7 @@ a.gb.cap{display:inline-block;margin-bottom:12px}
 .gal a{cursor:zoom-in}
 .gal .ph{display:block;aspect-ratio:4/3}/* 사진을 기다리는 동안의 자리 칸. 보이지 않고 자리만 잡아 둠 (채워질 때 화면이 밀리지 않게) */
 .gal a.gc{cursor:pointer}.gal b{display:block;margin-top:10px;font-size:17px;font-weight:500}.gal small{font-size:13px;color:var(--muted)}
-.md{margin-bottom:22px}.md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}.md ul,.md ol{padding-left:22px}.md a{text-decoration:underline;text-underline-offset:3px}.md img{max-width:100%;border-radius:16px}#bm{max-width:720px}/* 블로그 글은 읽기 좋은 폭으로 */.md h2,.md h3{font-size:22px;margin:26px 0 10px}.md code{font-size:.9em}
+.md{margin-bottom:22px}.md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}.md ul,.md ol{padding-left:22px}.md a{text-decoration:underline;text-underline-offset:3px}.md img{max-width:100%;border-radius:16px}article .md{max-width:720px}/* 블로그 글은 읽기 좋은 폭으로 */.md h2,.md h3{font-size:22px;margin:26px 0 10px}.md code{font-size:.9em}
 .md blockquote{margin:0 0 14px;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--muted)}.md blockquote.callout{border:0;border-radius:14px;padding:14px 18px 2px;background:var(--bg);color:var(--ink)}.callout>b{display:block;margin-bottom:6px;font-weight:600}.md mark{background:#ffe08a;color:#1D252D;padding:0 3px;border-radius:4px}
 
 /* ── 미리보기 창: Drive 문서를 iframe 으로 띄움 (사진 크게 보기는 PhotoSwipe) ── */
