@@ -35,15 +35,21 @@ Small pictures can simply be pasted in Obsidian: they are saved to `assets/blog/
 Seminar and gallery texts (from the sheet) are cleaned with DOMPurify and understand callouts, `==highlight==`, `%%comments%%` and `$math$` too.
 
 One Markdown file in `_blog/` is one post. Name the file anything: the name becomes the address (`my note.md` → `/blog/my-note/`), so renaming a file changes its address. An old-style name like `2026-12-25-some-title.md` still works (date read from the name, address `/blog/some-title/`).
-Start the file with properties between two `---` lines, then write the text. In Obsidian, insert the template `post` (`_templates/post.md`); it fills in today's date.
+Start the file with properties between two `---` lines, then write the text. In Obsidian, insert the template `post` (`_templates/post.md`); the two plugins below add the dates.
 
 - `title`: the title. Left empty, the file name is used.
-- `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out, the day of the last site build is used.
-- `updated`: the day it was last edited, changed by hand. Shown next to the date when the two differ.
+- `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out, the day of the last site build is used. **Never leave `date:` empty or put anything but a date in it: one such post stops the whole site build.**
+- `updated`: the day it was last edited. Shown next to the date when the two differ.
 - `tags`: a list, shown under the title as `#tag`. There are no tag pages.
 - `description`: one line for search engines and link previews.
 - `published`: `false` keeps the post off the site. The file can still be read in this public repository.
 - `lang: en` for a post in English (the default is `ko`). Not in the template; add it when needed.
+
+Dates filled in automatically (optional): two Obsidian community plugins. Their settings live in `.obsidian/`, which is not committed, so set them on each computer.
+
+- Linter writes `date` (the day the file was created) into a post that has none, replaces a `date` that is not written like `2026-12-25` with that day, and moves `updated` to today when the text changes. Settings: YAML → YAML Timestamp on; Date created key `date`, source of truth `file system`; Date modified key `updated`, source of truth `user or Linter edits`; Format `YYYY-MM-DD`; Update YAML timestamp on file contents update `after 5 seconds`. General → Files to ignore: `^(?!_blog/)`, so nothing but posts is touched.
+- Templater starts a new note in `_blog/` with the template. Settings: Template folder location `_templates`; Trigger Templater on new file creation on; Template matching mode `Folder templates`; Only trigger for files matching a template rule on; Folder templates `_blog` → `_templates/post.md`. Keep "Only trigger…" on: without it Templater runs any Templater code found in a file that arrives with a pull.
+- Keep Templater (`<% %>`) and Templates (`{{date}}`) expressions out of `date`. Unprocessed, they are not a date and stop the site build.
 
 Math: wrap LaTeX in `$$ … $$` (inline inside a sentence, or alone in a paragraph for a centred block). A single `$` does not work.
 A post dated in the future is shown right away. Both `/blog/` and `/ko/blog/` list every post.

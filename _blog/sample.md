@@ -12,7 +12,7 @@ published: true
 ## 글 하나는 파일 하나
 
 - `_blog/` 폴더에 파일을 만듭니다. 파일 이름은 아무렇게나 지어도 되고, 그 이름이 글 주소가 됩니다(`sample.md` → `/blog/sample/`).
-- 맨 위 `---` 사이(properties)에 제목 `title`, 쓴 날 `date`, 고친 날 `updated`, 태그 `tags`, 한 줄 소개 `description`을 적고, 그 아래에 글을 씁니다. Obsidian에서는 템플릿 `post`를 넣으면 날짜까지 채워집니다.
+- 맨 위 `---` 사이(properties)에 제목 `title`, 쓴 날 `date`, 고친 날 `updated`, 태그 `tags`, 한 줄 소개 `description`을 적고, 그 아래에 글을 씁니다. Obsidian에서 템플릿 `post`를 넣으면 제목·태그·소개 칸이 생기고, `date`와 `updated`는 Linter 플러그인이 채웁니다(플러그인이 없으면 직접 적습니다).
 - `published`를 끄면 사이트에 나오지 않습니다.
 - **굵게**, [링크](https://symba-ku.github.io), 목록, 사진을 마크다운으로 씁니다.
 
