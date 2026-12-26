@@ -1,77 +1,37 @@
-# 화면 문구. en과 ko의 키를 똑같이 맞춥니다.
-en:
-  home: /
-  home_label: Home
-  co: {n: "N papers together", more: "and N more"}
-  other: 한국어
-  nav: [Research, Publications, People, Join]
-  pubs: /publications/
-  recent: Recent publications
-  all: All publications
-  equal: "* Equal contribution"
-  people: People
-  news: News
-  seminars: Seminars
-  gallery: Gallery
-  blog: Blog
-  blog_url: /blog/
-  updated: Updated
-  gal: /gallery/
-  sem: /seminars/
-  sem_all: All seminars
-  sem_open: Open the material
-  gal_all: All posts
-  more: More
-  theme: Switch light / dark mode
-  join_cap: Join
-  join: We are looking for graduate students and undergraduate interns.
-  join_how: If you are interested, email your CV and a few lines about what you would like to work on.
-  join_btn: Email us
-  cap: Symbiotic AI Lab · Konkuk University
-  tagline: AI that <span class="rot" data-words="lives,works,thinks,learns">lives</span><br><em>with</em> people.  # data-words 의 낱말이 차례로 바뀜
-  lead: "We study Human-Centered AI at the intersection of NLP, IR, and HCI. Our research examines how AI shapes human cognition and behavior, with the goal of improving models and systems to strengthen human capabilities and support responsible and safe use."
-  research:
-    - title: "Human–AI Interaction"
-      text: "Understanding how AI interactions shape human cognition, judgment, and collaborative performance."
-    - title: "Model Evaluation & Alignment"
-      text: "Evaluating model capabilities and behavior, and developing approaches to align AI systems with human goals and needs."
-    - title: "Responsible & Safe AI"
-      text: "Identifying and mitigating AI risks to support human agency and responsible, safe development and use."
-ko:
-  home: /ko/
-  home_label: 홈
-  co: {n: "함께 쓴 논문 N편", more: "외 N편"}
-  other: English
-  nav: [연구, 논문, 구성원, 모집]
-  pubs: /ko/publications/
-  recent: 최근 논문
-  all: 논문 전체 보기
-  equal: "* 공동 제1저자"
-  people: 구성원
-  news: 소식
-  seminars: 세미나
-  gallery: 갤러리
-  blog: 블로그
-  blog_url: /ko/blog/
-  updated: 수정
-  gal: /ko/gallery/
-  sem: /ko/seminars/
-  sem_all: 세미나 전체 보기
-  sem_open: 자료 새 창에서 열기
-  gal_all: 갤러리 전체 보기
-  more: 더 보기
-  theme: 밝은 화면 / 어두운 화면 바꾸기
-  join_cap: 모집
-  join: 함께할 대학원생과 학부 연구생을 찾습니다.
-  join_how: 관심이 있으면 이력서와 하고 싶은 연구를 간단히 적어 메일로 보내 주세요.
-  join_btn: 메일 보내기
-  cap: Symbiotic AI Lab · 건국대학교
-  tagline: 사람과 <em>함께</em><br><span class="rot" data-words="살아가는,일하는,생각하는,배우는">살아가는</span> AI.
-  lead: "자연어처리(NLP), 정보검색(IR), 인간–컴퓨터 상호작용(HCI)에 걸쳐 인간 중심 AI를 연구합니다. AI가 사람의 인지와 행동에 미치는 영향을 살피고, 사람의 역량을 키우면서 책임 있고 안전하게 쓰이도록 모델과 시스템을 개선합니다."
-  research:
-    - title: "인간–AI 상호작용"
-      text: "AI와의 상호작용이 사람의 인지와 판단, 협업 성과에 어떤 영향을 주는지 연구합니다."
-    - title: "모델 평가와 정렬"
-      text: "모델의 능력과 행동을 평가하고, AI 시스템이 사람의 목표와 필요에 맞게 작동하도록 하는 방법을 개발합니다."
-    - title: "책임 있고 안전한 AI"
-      text: "AI의 위험을 찾아 줄이고, 사람의 주도성을 지키면서 책임 있고 안전하게 개발하고 쓰이도록 합니다."
+# 화면 문구 (영어 한 가지)
+home: /
+home_label: Home
+co: {n: "N papers together", more: "and N more"}
+nav: [Research, Publications, People, Join]
+pubs: /publications/
+recent: Recent publications
+all: All publications
+equal: "* Equal contribution"
+people: People
+news: News
+seminars: Seminars
+gallery: Gallery
+blog: Blog
+blog_url: /blog/
+updated: Updated
+gal: /gallery/
+sem: /seminars/
+sem_all: All seminars
+sem_open: Open the material
+gal_all: All posts
+more: More
+theme: Switch light / dark mode
+join_cap: Join
+join: We are looking for graduate students and undergraduate interns.
+join_how: If you are interested, email your CV and a few lines about what you would like to work on.
+join_btn: Email us
+cap: Symbiotic AI Lab · Konkuk University
+tagline: AI that <span class="rot" data-words="lives,works,thinks,learns">lives</span><br><em>with</em> people.  # data-words 의 낱말이 차례로 바뀜
+lead: "We study Human-Centered AI at the intersection of NLP, IR, and HCI. Our research examines how AI shapes human cognition and behavior, with the goal of improving models and systems to strengthen human capabilities and support responsible and safe use."
+research:
+  - title: "Human–AI Interaction"
+    text: "Understanding how AI interactions shape human cognition, judgment, and collaborative performance."
+  - title: "Model Evaluation & Alignment"
+    text: "Evaluating model capabilities and behavior, and developing approaches to align AI systems with human goals and needs."
+  - title: "Responsible & Safe AI"
+    text: "Identifying and mitigating AI risks to support human agency and responsible, safe development and use."

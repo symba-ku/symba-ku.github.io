@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{%- assign t = site.data.t[page.lang] -%}
+{%- assign t = site.data.t -%}
 {%- assign d = page.date | default: site.time | date: '%Y-%m-%d' -%}{%- assign u = page.updated | date: '%Y-%m-%d' -%}
 {% if site.data.modules.blog %}<div class="g"><article class="t s12"><div class="hrow"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><span class="cap">{{ d }}{% if page.updated and u != '' and u != d %} · {{ t.updated }} {{ u }}{% endif %}</span></div><h1 class="h">{{ page.title }}</h1>{% if page.tags.size > 0 %}<p class="tags">{% for g in page.tags %}<span>{{ g }}</span>{% endfor %}</p>{% endif %}<div class="md">{{ content | replace: 'src="../assets/', 'src="/assets/' | replace: 'src="assets/', 'src="/assets/' }}</div></article></div>
 {%- comment %} 사진: Obsidian 이 적는 assets/… 경로를 위에서 /assets/… 로 고침. 영상: 유튜브 주소만 있는 줄을 16:9 영상으로 바꿈 {% endcomment %}

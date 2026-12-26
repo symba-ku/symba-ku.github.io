@@ -106,7 +106,6 @@ document.querySelectorAll('[data-sheet]').forEach(function(ul){
       fillmd(document.getElementById('sm'),one.b);
       material(document.getElementById('sv'),one.u,ul.dataset.open);
       document.querySelectorAll('.gb').forEach(function(b){b.hidden=false});
-      var l=document.querySelector('a.lang');if(l.href.indexOf('?')<0)l.href+='?s='+encodeURIComponent(one.k);// 언어를 바꿔도 같은 게시물로
       return}
     all=all.slice(0,+ul.dataset.limit||6);
     if(!all.length)return hide(ul);
@@ -152,7 +151,6 @@ function draw(v){
       var a=el('a');a.href='#';a.setAttribute('aria-label',p.title+' '+(n+1)+' / '+p.imgs.length);a.onclick=function(e){e.preventDefault();show(n)};
       a.append(pic(f));gal.append(a)});
     document.querySelectorAll('.gb').forEach(function(b){b.hidden=false});
-    var l=document.querySelector('a.lang');if(l.href.indexOf('?')<0)l.href+='?p='+p.id;// 언어를 바꿔도 같은 게시물로
   }else{
     v.posts.forEach(card);next=+gal.dataset.limit;
     // 갤러리 페이지: 한 번에 data-limit 개씩, 나머지는 '더 보기'로 이어서 받음

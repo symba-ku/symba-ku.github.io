@@ -5,7 +5,6 @@
 .nav-folder:has(> .nav-folder-title[data-path="_site"]),
 .nav-folder:has(> .nav-folder-title[data-path="blog"]),
 .nav-folder:has(> .nav-folder-title[data-path="gallery"]),
-.nav-folder:has(> .nav-folder-title[data-path="ko"]),
 .nav-folder:has(> .nav-folder-title[data-path="publications"]),
 .nav-folder:has(> .nav-folder-title[data-path="seminars"]),
 .nav-folder:has(> .nav-folder-title[data-path="assets/logo"]),

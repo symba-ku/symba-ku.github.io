@@ -1,7 +1,6 @@
-{%- assign t = site.data.t[page.lang] -%}
-{%- if page.lang == 'ko' %}{% assign o = site.data.t.en %}{% else %}{% assign o = site.data.t.ko %}{% endif -%}
+{%- assign t = site.data.t -%}
 <!doctype html>
-<html lang="{{ page.lang }}">
+<html lang="{{ page.lang | default: 'en' }}">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
@@ -26,15 +25,13 @@
   <a href="{{ t.home | relative_url }}"><img class="lt" src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40"><img class="dk" src="{{ '/assets/logo/symba-symbol-wordmark-on-dark.svg' | relative_url }}" alt="symba" height="40"></a>
   <div class="links">
     {%- assign m = site.data.modules %}
-    {%- comment %} 메뉴 이름은 한국어 쪽에서도 영어로 둠 {% endcomment %}
-    {%- assign n = site.data.t.en %}
+    {%- assign n = site.data.t %}
     <a href="{{ t.home | relative_url }}"{% if page.url == t.home %} aria-current="page"{% endif %} lang="en">{{ n.home_label }}</a>
     {% if m.publications %}<a href="{{ t.pubs | relative_url }}"{% if page.pubs %} aria-current="page"{% endif %} lang="en">{{ n.nav[1] }}</a>{% endif %}
     {% if m.gallery %}<a href="{{ t.gal | relative_url }}"{% if page.gal %} aria-current="page"{% endif %} lang="en">{{ n.gallery }}</a>{% endif %}
     {% if m.blog %}<a href="{{ t.blog_url | relative_url }}"{% if page.blog %} aria-current="page"{% endif %} lang="en">{{ n.blog }}</a>{% endif %}
     {% if m.people %}<a href="{{ t.home | relative_url }}#people" lang="en">{{ n.nav[2] }}</a>{% endif %}
     {% if m.join %}<a href="{{ t.home | relative_url }}#join" lang="en">{{ n.nav[3] }}</a>{% endif %}
-    <a class="lang" lang="{% if page.lang == 'ko' %}en{% else %}ko{% endif %}" href="{% if page.pubs and m.publications %}{{ o.pubs | relative_url }}{% elsif page.gal and m.gallery %}{{ o.gal | relative_url }}{% elsif page.blog and m.blog %}{{ o.blog_url | relative_url }}{% elsif page.sem and m.seminars %}{{ o.sem | relative_url }}{% else %}{{ o.home | relative_url }}{% endif %}">{{ t.other }}</a>
     <button class="th" aria-label="{{ t.theme }}" title="{{ t.theme }}" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
   </div>
 </nav>

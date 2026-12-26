@@ -52,7 +52,7 @@ Dates filled in automatically (optional): two Obsidian community plugins, Linter
 - Keep Templater (`<% %>`) and Templates (`{{date}}`) expressions out of `date`. Unprocessed, they are not a date and stop the site build.
 
 Math: wrap LaTeX in `$$ … $$` (inline inside a sentence, or alone in a paragraph for a centred block). A single `$` does not work.
-A post dated in the future is shown right away. Both `/blog/` and `/ko/blog/` list every post.
+A post dated in the future is shown right away. `/blog/` lists every post.
 On github.com: open `_blog`, Add file → Create new file, write, Commit.
 
 ## Editing the site

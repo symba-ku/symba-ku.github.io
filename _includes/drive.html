@@ -1,5 +1,5 @@
 {%- comment %} 소식·세미나는 Google 시트, 갤러리는 Drive 폴더에서 읽음. ID는 _config.yml {% endcomment -%}
-{%- assign t = site.data.t[page.lang] -%}
+{%- assign t = site.data.t -%}
 {%- assign m = site.data.modules -%}
 {%- if m.news %}
 <section class="t wht {% if m.seminars %}s6{% else %}s12{% endif %}" id="news">
