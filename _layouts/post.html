@@ -9,7 +9,10 @@ layout: default
 (function(){var md=document.querySelector('.md');if(!md)return;
 var POSTS={ {% for p in site.blog %}{{ p.path | split: '/' | last | remove: '.md' | jsonify }}:{{ p.url | relative_url | jsonify }},{{ p.title | jsonify }}:{{ p.url | relative_url | jsonify }},{% endfor %} };
 function E(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
-md.querySelectorAll('img').forEach(function(i){var m=/^(.*)\|(\d+)$/.exec(i.alt);if(m){i.alt=m[1];i.style.width=m[2]+'px'}});
+// Obsidian 기본 설정은 사진을 폴더 없이 파일 이름만으로 적음 (![342](사진.png), 숫자만 있으면 폭). 사이트의 그림 파일을 이름으로 찾아 줌
+var FILES={ {% for f in site.static_files %}{% assign x = f.extname | downcase %}{% if x == '.png' or x == '.jpg' or x == '.jpeg' or x == '.gif' or x == '.webp' or x == '.svg' or x == '.avif' %}{{ f.name | jsonify }}:{{ f.path | relative_url | jsonify }},{% endif %}{% endfor %} };
+function byName(s){try{return !/[\/:]/.test(s)&&FILES[decodeURIComponent(s)]}catch(e){}}
+md.querySelectorAll('img').forEach(function(i){var m=/^(?:(.*)\|)?(\d+)$/.exec(i.alt),f=byName(i.getAttribute('src')||'');if(m){i.alt=m[1]||'';i.style.width=m[2]+'px'}if(f)i.src=f});
 // shortcut: 콜아웃 제목 줄에 굵게·링크 같은 꾸밈이 있으면 제목이 잘릴 수 있음. 그런 글이 생기면 고침
 md.querySelectorAll('blockquote').forEach(function(q){var p=q.firstElementChild,t=p&&p.firstChild,re=/^\[!(\w+)\][+-]?[ \t]*([^\n]*)\n?/,m=t&&t.nodeType==3&&re.exec(t.textContent);if(!m)return;
   t.textContent=t.textContent.replace(re,'');q.className='callout';q.prepend(E('b',m[2].trim()||m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()));if(!p.textContent.trim()&&!p.children.length)p.remove()});
@@ -21,10 +24,10 @@ var w=document.createTreeWalker(md,NodeFilter.SHOW_TEXT),ns=[],n,re=/%%[\s\S]*?%
 while(n=w.nextNode())if(!n.parentElement.closest('code,pre'))ns.push(n);
 ns.forEach(function(n){var s=n.textContent,f=document.createDocumentFragment(),at=0,m;re.lastIndex=0;if(!re.test(s))return;re.lastIndex=0;
   while(m=re.exec(s)){f.append(s.slice(at,m.index));at=re.lastIndex;
-    if(m[1]){var i=E('img'),u=m[1].trim().replace(/^\//,'');i.src={{ '/' | relative_url | jsonify }}+encodeURI(u.indexOf('/')<0?'assets/blog/'+u:u);i.alt='';if(m[2])i.style.width=m[2]+'px';f.append(i)}
+    if(m[1]){var i=E('img'),u=m[1].trim().replace(/^\//,'');i.src=byName(u)||{{ '/' | relative_url | jsonify }}+encodeURI(u.indexOf('/')<0?'assets/blog/'+u:u);i.alt='';if(m[2])i.style.width=m[2]+'px';f.append(i)}
     else if(m[3]){var k=m[3].trim().replace(/\.md$/,'').replace(/^.*\//,''),a=E('a',m[4]||m[3]);if(POSTS[k]){a.href=POSTS[k];f.append(a)}else f.append(m[4]||m[3])}
     else if(m[5])f.append(E('mark',m[5]))
-    else if(m[8]){var g=E('img');g.src=/^https?:/.test(m[8])?m[8]:{{ '/' | relative_url | jsonify }}+m[8].replace(/^(?:\.\.\/|\/)+/,'');g.alt=m[6];g.style.width=m[7]+'px';f.append(g)}}
+    else if(m[8]){var g=E('img');g.src=/^https?:/.test(m[8])?m[8]:byName(m[8])||{{ '/' | relative_url | jsonify }}+m[8].replace(/^(?:\.\.\/|\/)+/,'');g.alt=m[6];g.style.width=m[7]+'px';f.append(g)}}
   f.append(s.slice(at));n.replaceWith(f)});
 // Drive 공유 링크: ![설명](링크) 는 사진으로. 링크만 적힌 줄은 사진이면 사진, 영상이면 재생기, 문서면 첫 쪽 그림으로 바꿈
 // 파일이 "링크가 있는 모든 사용자" 공개여야 보임. 안 보이면 링크 글자로 남김
