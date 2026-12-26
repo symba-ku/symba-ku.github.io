@@ -1,7 +1,7 @@
 _site/
-# Obsidian 설정은 올리지 않음. 글 날짜를 채우는 두 플러그인의 설정 파일만 올림 (플러그인 자체는 맥마다 설치)
+# Obsidian 설정은 올리지 않음. 글 날짜를 채우는 두 플러그인(프로그램과 설정)만 올려서 pull 하면 설치되게 함
 .obsidian/*
 !.obsidian/plugins/
-.obsidian/plugins/*/*
-!.obsidian/plugins/templater-obsidian/data.json
-!.obsidian/plugins/obsidian-linter/data.json
+.obsidian/plugins/*
+!.obsidian/plugins/templater-obsidian/
+!.obsidian/plugins/obsidian-linter/
