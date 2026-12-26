@@ -77,6 +77,13 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .pubs b{font-weight:600}
 .pubs .kind{color:var(--muted)}/* 논문 종류(Short paper, Poster …)는 흐리게, 수상만 굵게 */
 .pubs small{display:block;font-size:15px;font-weight:300;color:var(--muted);margin-top:2px}
+/* 공저자 이름과 카드 (pubs-js.html) */
+.co{cursor:pointer;border-radius:3px}.co:hover,.co:focus-visible{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.cocard{position:fixed;z-index:20;width:min(340px,calc(100vw - 16px));padding:16px 18px;border-radius:16px;background:var(--wht);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.16);font-size:14px;font-weight:400;line-height:1.45;pointer-events:none}
+.cocard.tap{pointer-events:auto}
+.cocard>b{display:block;font-size:17px;font-weight:600}.cocard .af{display:block;color:var(--muted)}.cocard .cap{display:block;font-size:11px;margin:12px 0 4px}
+.cocard ul{list-style:none;padding:0;margin:0}.cocard li{padding:5px 0;border-top:1px solid var(--line)}.cocard li i{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;font-weight:500;text-transform:uppercase;color:var(--muted)}
+.cocard>a{display:inline-block;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
 .yr h2{font-size:22px;font-weight:500;margin-top:30px}.yr:first-of-type h2{margin-top:0}/* 논문 페이지의 연도 묶음 */
 .venue{width:150px;flex:none;font-size:13px;letter-spacing:.06em;font-weight:500;text-transform:uppercase}
 

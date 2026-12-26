@@ -2,6 +2,7 @@
 en:
   home: /
   home_label: Home
+  co: {n: "N papers together", more: "and N more"}
   other: 한국어
   nav: [Research, Publications, People, Join]
   pubs: /publications/
@@ -38,6 +39,7 @@ en:
 ko:
   home: /ko/
   home_label: 홈
+  co: {n: "함께 쓴 논문 N편", more: "외 N편"}
   other: English
   nav: [연구, 논문, 구성원, 모집]
   pubs: /ko/publications/

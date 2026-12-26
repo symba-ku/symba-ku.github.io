@@ -4,17 +4,61 @@
 (function(){
 function el(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
 function sig(n){return n.textContent.replace(/\s+/g,'')+[].map.call(n.querySelectorAll('a'),function(a){return a.getAttribute('href')}).join()}
+// 공저자: 시트 coauthors 탭(ID, 약칭, Full name, 한글 이름, 소속, 홈페이지, Google Scholar, ORCID, 보이기)과 논문의 '저자 ID' 칸을 순서대로 짝지음.
+// 약칭이 같은 사람(Kim, K.)이 있어 이름이 아니라 ID 로 찾음. 사람 수와 ID 수가 다르면 그 논문은 글자만 보임
+var CO={},PS=[],T={{ site.data.t[page.lang].co | jsonify }};
+function authors(s,p){
+  var re=/[A-Z][A-Za-z'’-]+, (?:[A-Z]\.(?: (?=[A-Z]\.))?)+/g,ms=[],m,at=0;
+  while(m=re.exec(p.a))ms.push(m);
+  var ok=ms.length==p.ids.length;
+  ms.forEach(function(m,i){
+    s.append(p.a.slice(at,m.index));at=m.index+m[0].length;
+    var c=ok&&CO[p.ids[i]],e;
+    if(m[0]=='Ryu, J.')e=el('b',m[0]);
+    else if(c){e=el(c.u?'a':'span',m[0],'co');if(c.u){e.href=c.u;e.target='_blank';e.rel='noopener'}else e.tabIndex=0;e.dataset.co=p.ids[i];e.setAttribute('aria-describedby','cocard')}
+    s.append(e||m[0])});
+  s.append(p.a.slice(at))}
+// 이름에 올리거나 키보드로 옮기면 뜨는 카드 하나를 돌려 씀. 손가락 화면에서는 첫 번째 누름이 카드를 열고 카드 안 링크로 이동
+var card=el('div','','cocard'),cur,touch=matchMedia('(hover:none)').matches;card.id='cocard';card.setAttribute('role','tooltip');card.hidden=true;document.body.append(card);
+function show(e){
+  var id=e.dataset.co,c=CO[id],ps=PS.filter(function(p){return p.ids.indexOf(id)>=0}),ul=el('ul');
+  card.replaceChildren(el('b',c.n+(c.k?' '+c.k:'')));
+  if(c.af)card.append(el('span',c.af,'af'));
+  card.append(el('span',T.n.replace('N',ps.length),'cap'),ul);
+  ps.slice(0,5).forEach(function(p){var li=el('li',p.t);li.prepend(el('i',p.v));ul.append(li)});
+  if(ps.length>5)ul.append(el('li',T.more.replace('N',ps.length-5)));
+  if(c.u){var a=el('a',c.ul+' ↗');a.href=c.u;a.target='_blank';a.rel='noopener';card.append(a)}
+  card.hidden=false;cur=e;
+  var r=e.getBoundingClientRect(),h=card.offsetHeight,w=card.offsetWidth;
+  card.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  card.style.top=(r.bottom+8+h>innerHeight&&r.top-8-h>0?r.top-8-h:r.bottom+8)+'px'}
+function hide(){card.hidden=true;cur=null}
+function co(e){return e.target.closest&&e.target.closest('.co')}
+if(touch){card.classList.add('tap');
+  document.addEventListener('click',function(e){var c=co(e);if(c&&c!=cur){e.preventDefault();show(c)}else if(!card.contains(e.target))hide()})}
+else{document.addEventListener('mouseover',function(e){var c=co(e);if(c)show(c)});
+  document.addEventListener('mouseout',function(e){if(co(e))hide()})}
+document.addEventListener('focusin',function(e){var c=co(e);if(c)show(c)});
+document.addEventListener('focusout',function(e){if(co(e)&&!touch)hide()});
+document.addEventListener('keydown',function(e){if(e.key=='Escape')hide()});
+addEventListener('scroll',hide,{passive:true});
+function tab(n){return fetch('https://docs.google.com/spreadsheets/d/{{ site.sheet_id }}/gviz/tq?tqx=out:json&headers=1&sheet='+n).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table})}
 function row(p,full){
   var li=el('li'),d=el('div'),a=el('a',p.t);
   if(/^https:\/\//.test(p.u))a.href=p.u;
   d.append(a);if(p.n)d.append(' · ',p.aw?el('b',p.n):el('span',p.n,'kind'));
-  if(full){var s=el('small');p.a.split('Ryu, J.').forEach(function(x,i){if(i)s.append(el('b','Ryu, J.'));s.append(x)});d.append(s)}
+  if(full){var s=el('small');authors(s,p);d.append(s)}
   li.append(el('span',p.v,'venue'),d);return li}
-fetch('https://docs.google.com/spreadsheets/d/{{ site.sheet_id }}/gviz/tq?tqx=out:json&headers=1&sheet=publications').then(function(r){return r.text()}).then(function(s){
-  // 칸 순서: 연도, 종류, 세부 구분, 제목, 저자, 학회 약칭, 학회 정식 명칭, 수상, 링크, 랩 홈페이지, 개인 홈페이지
-  var ps=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table.rows.map(function(r){
+// 공저자 탭을 못 읽어도 논문 목록은 그대로 그림 (이름이 글자로만 보임)
+Promise.all([tab('publications'),tab('coauthors').catch(function(){return {cols:[],rows:[]}})]).then(function(x){
+  // 없는 탭을 부르면 구글이 첫 탭을 돌려주므로 머리글이 ID 인지 확인
+  if((x[1].cols[0]||{}).label=='ID')x[1].rows.forEach(function(r){
+    var g=function(i){return r.c[i]&&r.c[i].v!=null?String(r.c[i].v).trim():''},u=[[g(5),'Homepage'],[g(6),'Google Scholar'],[g(7),'ORCID']].filter(function(l){return /^https:\/\//.test(l[0])})[0];
+    if(g(0)&&g(8).toUpperCase()=='TRUE')CO[g(0)]={n:g(2)||g(1),k:g(3),af:g(4),u:u&&u[0],ul:u&&u[1]}});
+  // 칸 순서: 연도, 종류, 세부 구분, 제목, 저자, 학회 약칭, 학회 정식 명칭, 수상, 링크, 랩 홈페이지, 개인 홈페이지, 저자 ID
+  var ps=PS=x[0].rows.map(function(r){
     var c=r.c,g=function(i){return c[i]&&c[i].v!=null?String(c[i].v):''},sub=g(2);
-    return {aw:!!g(7),y:g(0),poster:g(1)=='포스터·초록',n:g(7)||(sub=='Full paper'||sub=='Findings'?'':sub),t:g(3),a:g(4),v:g(5),u:g(8),lab:!!c[9]&&String(c[9].v).toUpperCase()=='TRUE'}
+    return {ids:g(11).split(',').map(function(i){return i.trim()}),aw:!!g(7),y:g(0),poster:g(1)=='포스터·초록',n:g(7)||(sub=='Full paper'||sub=='Findings'?'':sub),t:g(3),a:g(4),v:g(5),u:g(8),lab:!!c[9]&&String(c[9].v).toUpperCase()=='TRUE'}
   }).filter(function(p){return p.lab&&p.t&&/^\d{4}$/.test(p.y)});
   if(!ps.length)return;
   document.querySelectorAll('[data-pubs]').forEach(function(box){
