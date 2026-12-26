@@ -1,4 +1,9 @@
 {%- assign t = site.data.t -%}
+{%- assign m = site.data.modules -%}
+{%- comment %} k = 주소의 첫 마디(publications, seminars, gallery, blog). 폴더 이름(_blog …), 문구(_data/t.yml), 켜고 끄기(_data/modules.yml)가 모두 같은 이름을 씀.
+  꺼 둔 칸의 페이지는 내용을 그리지 않고 홈으로 돌려보냄 {% endcomment -%}
+{%- assign k = page.url | split: '/' -%}{%- assign k = k[1] -%}
+{%- assign off = false -%}{%- if k and m[k] == false %}{% assign off = true %}{% endif -%}
 <!doctype html>
 <html lang="{{ page.lang | default: 'en' }}">
 <head>
@@ -7,6 +12,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {%- comment %} 이 사이트가 어두운 화면을 직접 지원한다고 알림. 없으면 삼성 인터넷 등이 색을 제멋대로 다시 칠함(강제 다크) {% endcomment %}
 <meta name="color-scheme" content="light dark">
+{%- if off %}
+<meta http-equiv="refresh" content="0;url={{ '/' | relative_url }}">
+{%- endif %}
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
 <meta name="description" content="{{ page.description | escape | default: t.lead }}">
 <meta property="og:title" content="{{ site.title }}">
@@ -17,36 +25,35 @@
 <link rel="apple-touch-icon" href="{{ '/assets/logo/symba-app-icon-180.png' | relative_url }}">
 <script>/* 저장된 선택이 없으면 시스템 설정을 따름 */(function(){var s=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))})()</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-{%- comment %} ?v= 는 올릴 때마다 바뀜: 브라우저가 옛 스타일을 기억하고 있다가 새 페이지와 어긋나는 일을 막음 {% endcomment %}
+{%- comment %} ?v= 는 올릴 때마다 바뀜: 브라우저가 옛 스타일·스크립트를 기억하고 있다가 새 페이지와 어긋나는 일을 막음 {% endcomment %}
 <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script>SITE = {sheet: {{ site.sheet_id | jsonify }}, key: {{ site.google_api_key | jsonify }}, root: {{ '/' | relative_url | jsonify }}, co: {{ t.co | jsonify }}}</script>
+<script src="{{ '/assets/site.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body>
-<nav>
-  <a href="{{ t.home | relative_url }}"><img class="lt" src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40"><img class="dk" src="{{ '/assets/logo/symba-symbol-wordmark-on-dark.svg' | relative_url }}" alt="symba" height="40"></a>
+<nav lang="en">
+  <a href="{{ '/' | relative_url }}">
+    <img class="lt" src="{{ '/assets/logo/symba-symbol-wordmark.svg' | relative_url }}" alt="symba" height="40">
+    <img class="dk" src="{{ '/assets/logo/symba-symbol-wordmark-on-dark.svg' | relative_url }}" alt="symba" height="40">
+  </a>
   <div class="links">
-    {%- assign m = site.data.modules %}
-    {%- assign n = site.data.t %}
-    <a href="{{ t.home | relative_url }}"{% if page.url == t.home %} aria-current="page"{% endif %} lang="en">{{ n.home_label }}</a>
-    {% if m.publications %}<a href="{{ t.pubs | relative_url }}"{% if page.pubs %} aria-current="page"{% endif %} lang="en">{{ n.nav[1] }}</a>{% endif %}
-    {% if m.seminars %}<a href="{{ t.sem | relative_url }}"{% if page.sem %} aria-current="page"{% endif %} lang="en">{{ n.seminars }}</a>{% endif %}
-    {% if m.gallery %}<a href="{{ t.gal | relative_url }}"{% if page.gal %} aria-current="page"{% endif %} lang="en">{{ n.gallery }}</a>{% endif %}
-    {% if m.blog %}<a href="{{ t.blog_url | relative_url }}"{% if page.blog %} aria-current="page"{% endif %} lang="en">{{ n.blog }}</a>{% endif %}
-    {% if m.people %}<a href="{{ t.home | relative_url }}#people" lang="en">{{ n.nav[2] }}</a>{% endif %}
-    {% if m.join %}<a href="{{ t.home | relative_url }}#join" lang="en">{{ n.nav[3] }}</a>{% endif %}
+    <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>{{ t.home_label }}</a>
+    {%- assign kinds = 'publications,seminars,gallery,blog' | split: ',' %}
+    {%- for x in kinds %}{% if m[x] %}
+    <a href="{{ x | prepend: '/' | append: '/' | relative_url }}"{% if x == k %} aria-current="page"{% endif %}>{{ t[x] }}</a>
+    {%- endif %}{% endfor %}
+    {%- if m.people %}
+    <a href="{{ '/#people' | relative_url }}">{{ t.people }}</a>
+    {%- endif %}
+    {%- if m.join %}
+    <a href="{{ '/#join' | relative_url }}">{{ t.join_cap }}</a>
+    {%- endif %}
     <button class="th" aria-label="{{ t.theme }}" title="{{ t.theme }}" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
   </div>
 </nav>
-<script>/* 좁은 화면: 내리면 메뉴 줄을 접고 올리면 바로 펼침 (모양은 style.css 의 nav.min) */(function(){var n=document.querySelector('nav'),y=0;addEventListener('scroll',function(){var s=scrollY;if(Math.abs(s-y)<6)return;n.classList.toggle('min',s>y&&s>80);y=s},{passive:true});
-/* 메뉴 줄이 넘칠 때, 더 있는 쪽 끝만 흐리게 */
-var l=n.querySelector('.links');
-/* 메뉴 줄을 옆으로 밀어 둔 자리를 기억해, 다른 페이지로 가도 그 자리에서 시작함 (탭을 닫으면 잊음). 화면에 그리기 전에 맞추므로 튀지 않음 */
-l.scrollLeft=+sessionStorage.getItem('nav')||0;
-function f(){sessionStorage.setItem('nav',l.scrollLeft);l.style.setProperty('--l',l.scrollLeft>2?'72px':'0px');l.style.setProperty('--r',l.scrollLeft+l.clientWidth<l.scrollWidth-2?'72px':'0px')}
-l.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f();
-/* 부드러운 스크롤은 다 불러온 뒤에 켬. 처음부터 켜면 다른 페이지에서 #research 로 올 때 불러오는 도중에 끊겨 맨 위에 멈춤 */
-addEventListener('load',function(){var e=document.getElementById(location.hash.slice(1));if(e&&scrollY>0)e.scrollIntoView();/* 글꼴이 늦게 와 어긋난 자리를 다시 맞춤 */document.documentElement.style.scrollBehavior='smooth'})})()</script>
+<script>symba.nav()</script>
 <main>
-{{ content }}
+{% unless off %}{{ content }}{% endunless %}
 </main>
 <footer>
   <img class="lt" src="{{ '/assets/logo/symba-lab-right.svg' | relative_url }}" alt="symba, Symbiotic AI Lab, Konkuk University" height="38"><img class="dk" src="{{ '/assets/logo/symba-lab-right-on-dark.svg' | relative_url }}" alt="symba, Symbiotic AI Lab, Konkuk University" height="38">

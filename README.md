@@ -59,7 +59,7 @@ On github.com: open the folder (`_blog`, `_gallery`, `_seminars`), Add file → 
 - Publications: `_data/publications.yml`, people: `_data/people.yml`
 - Sheet id, API key: `_config.yml`.
   The key only works for the Drive API from this site's address, so gallery photos do not load on localhost (the cards and the text do).
-- Home modules: `_includes/home.html`, `_includes/drive.html`. Sub-pages: `_includes/publications.html`, `_includes/gallery.html`, `_includes/seminars.html`, `_includes/blog.html`. Lists: `_includes/list.html`, `_includes/gcards.html`
-- Script that reads the news tab and the photo folders: `_includes/drive-js.html`
+- Pages: `index.html` (home), `publications/`, `seminars/`, `gallery/`, `blog/` (each an `index.html`). Frame around every page: `_layouts/default.html`. A post of any kind: `_layouts/post.html`. Lists: `_includes/list.html`, `_includes/gcards.html`, `_includes/pubs.html`
+- All scripts (menu, lion, news tab, photo folders, publications from the sheet, Obsidian syntax in posts): `assets/site.js`
 - Styles: `assets/style.css`. Light and dark colours are the variables at the top.
 - Seasonal lions: `assets/lions/lion-MM.svg` (preview with `?m=7`)

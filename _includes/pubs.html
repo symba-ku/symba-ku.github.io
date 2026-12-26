@@ -1,4 +1,5 @@
-{%- comment %} include.limit 이 있으면 최신 그만큼만 한 목록으로(홈), 없으면 전부를 연도별로 묶어서(논문 페이지) {% endcomment -%}
+{%- comment %} include.limit 이 있으면 최신 그만큼만 한 목록으로(홈), 없으면 전부를 연도별로 묶어서(논문 페이지).
+  여기서 그리는 것은 _data/publications.yml 의 예비본이고, assets/site.js 의 pubs 가 시트에서 읽어 다르면 바꿔 그림 {% endcomment -%}
 {%- if include.limit %}
 <ul class="pubs" data-pubs="{{ include.limit }}">
 {%- assign main = site.data.publications | where_exp: "p", "p.poster != true" %}
@@ -19,4 +20,3 @@
 {%- endfor %}
 </div>
 {%- endif %}
-{% include pubs-js.html %}
