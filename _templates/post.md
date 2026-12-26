@@ -1,8 +1,11 @@
 ---
-title: 
+author:
+title:
 tags: []
-description: 
+description:
 published: true
+date:
+updated:
 ---
 
 
@@ -11,11 +14,3 @@ published: true
 
 
 
-
-
-
-
-
-
-
-![314](symba-lab-right.svg)
