@@ -1,0 +1,4 @@
+{%- comment %} 본문(.md) 속 Obsidian 문법을 바꾸는 스크립트 호출. 첫째 표는 [[다른 글]] 을 이을 주소, 둘째 표는 이름만 적힌 사진을 찾을 주소 {% endcomment -%}
+<script>symba.post(
+  { {% for p in site.documents %}{{ p.path | split: '/' | last | remove: '.md' | jsonify }}: {{ p.url | relative_url | jsonify }}, {{ p.title | jsonify }}: {{ p.url | relative_url | jsonify }}, {% endfor %} },
+  { {% for f in site.static_files %}{% assign x = f.extname | downcase %}{% if x == '.png' or x == '.jpg' or x == '.jpeg' or x == '.gif' or x == '.webp' or x == '.svg' or x == '.avif' %}{{ f.name | jsonify }}: {{ f.path | relative_url | jsonify }}, {% endif %}{% endfor %} })</script>

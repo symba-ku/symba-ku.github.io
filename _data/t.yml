@@ -11,7 +11,12 @@ news: News
 seminars: Seminars
 gallery: Gallery
 blog: Blog
+published: Published
+date: Date
 updated: Updated
+speaker: Speaker
+tags: Tags
+read_more: Read more
 sem_all: All seminars
 sem_open: Open the material
 gal_all: All posts

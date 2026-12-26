@@ -532,9 +532,8 @@ window.symba = (function () {
   // ── 글 본문: Obsidian 문법 ────────────────────────────────────────────
   // kramdown 이 모르는 것을 여기서 바꿈: ![[사진.png|폭]], [[다른 글|표시]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…), Drive 공유 링크, 유튜브 주소
   // posts = {노트 이름 또는 제목: 주소}, files = {그림 파일 이름: 주소} (_layouts/post.html 이 넣어 줌)
-  function post(posts, files) {
-    const md = document.querySelector('.md');
-    if (!md) return;
+  const post = (posts, files) => document.querySelectorAll('.md').forEach((md) => obsidian(md, posts, files));
+  function obsidian(md, posts, files) {
     // Obsidian 기본 설정은 사진을 폴더 없이 파일 이름만으로 적음. 사이트의 그림 파일을 이름으로 찾아 줌
     function byName(s) {
       try {
@@ -680,7 +679,7 @@ window.symba = (function () {
     });
     // 수식: 글에 $$ … $$ 로 쓰면 kramdown 이 \( \) · \[ \] 로 바꾸고 MathJax 가 그림. Obsidian 처럼 $ 하나로 감싼 글줄 수식도 받음
     // 수식 표시가 하나도 없는 글에서는 MathJax 를 불러오지 않음
-    if (/\$|\\[(\[]/.test(md.textContent)) {
+    if (!window.MathJax && /\$|\\[(\[]/.test(md.textContent)) {
       window.MathJax = {
         tex: {
           inlineMath: [
@@ -696,7 +695,26 @@ window.symba = (function () {
     }
   }
 
+  // 펼친 글 목록(_includes/feed.html): 미리 보기 높이를 넘는 글만 끝을 흐리고 Read more 를 보임. 사진이 늦게 뜨면 높이가 바뀌므로 다 뜬 뒤 한 번 더 잼
+  function feed() {
+    document.querySelectorAll('.fthumb').forEach((a) => {
+      const i = el('img');
+      i.src = 'https://i.ytimg.com/vi/' + ytId(a.dataset.src) + '/hqdefault.jpg';
+      i.alt = '';
+      a.append(i);
+    });
+    const cut = () =>
+      document.querySelectorAll('.clip').forEach((c) => {
+        const over = c.scrollHeight > c.clientHeight + 4;
+        c.classList.toggle('cut', over);
+        c.nextElementSibling.hidden = !over;
+      });
+    cut();
+    addEventListener('load', cut);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    feed();
     rotate();
     news();
     material();

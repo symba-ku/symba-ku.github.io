@@ -9,33 +9,41 @@ layout: default
 {%- assign u = page.updated | date: '%Y-%m-%d' -%}
 {%- assign body = content | strip -%}
 <div class="g"><article class="t s12">
-  {%- comment %} 글 머리: 뒤로 가기와 날짜 한 줄, 제목, 칩(발표자·태그) {% endcomment %}
-  <div class="hrow">
-    <a class="cap" href="{{ back }}">← {{ t[k] }}</a>
-    <span class="cap">{{ d }}{% if page.updated and u != '' and u != d %} · {{ t.updated }} {{ u }}{% endif %}</span>
+  {%- comment %} 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 좁은 화면에서는 위아래로 쌓임 {% endcomment %}
+  <div class="split">
+    <header class="side">
+      <a class="cap" href="{{ back }}">← {{ t[k] }}</a>
+      <h1 class="h">{{ page.title }}</h1>
+      <dl class="meta">
+        <div><dt class="cap">{% if k == 'seminars' %}{{ t.date }}{% else %}{{ t.published }}{% endif %}</dt><dd>{{ d }}</dd></div>
+        {%- if page.updated and u != '' and u != d %}
+        <div><dt class="cap">{{ t.updated }}</dt><dd>{{ u }}</dd></div>
+        {%- endif %}
+        {%- if page.speaker %}
+        <div><dt class="cap">{{ t.speaker }}</dt><dd>{{ page.speaker | join: ', ' }}</dd></div>
+        {%- endif %}
+        {%- if page.tags.size > 0 %}
+        <div><dt class="cap">{{ t.tags }}</dt><dd class="tags">{% for g in page.tags %}<span>{{ g }}</span>{% endfor %}</dd></div>
+        {%- endif %}
+      </dl>
+    </header>
+    <div class="body">
+      {%- comment %} 본문. Obsidian 문법은 symba.post 가 바꿈 (assets/site.js) {% endcomment %}
+      {%- if body != '' %}
+      <div class="md">{% include md.html html=content %}</div>
+      {% include postjs.html %}
+      {%- endif %}
+      {%- comment %} source 가 유튜브·Drive 파일 같은 주소면 자료 칸으로. 채우는 것은 assets/site.js {% endcomment %}
+      {%- if page.source %}{% unless page.source contains '/folders/' %}
+      <div id="sv" data-src="{{ page.source | escape }}" data-open="{{ t.sem_open }}"></div>
+      {%- endunless %}{% endif %}
+    </div>
   </div>
-  <h1 class="h">{{ page.title }}</h1>
-  {%- if page.speaker or page.tags.size > 0 %}
-  <p class="tags">
-    {%- if page.speaker %}<span class="sp">{{ page.speaker | join: ', ' }}</span>{% endif %}
-    {%- for g in page.tags %}<span>{{ g }}</span>{% endfor -%}
-  </p>
-  {%- endif %}
-  {%- comment %} 본문. Obsidian 이 적는 assets/… 사진 경로를 /assets/… 로 고치고, 나머지 Obsidian 문법은 symba.post 가 바꿈 (assets/site.js).
-    posts 는 [[다른 글]] 을 이을 주소, files 는 이름만 적힌 사진을 찾을 주소 {% endcomment %}
-  {%- if body != '' %}
-  <div class="md">{{ content | replace: 'src="../assets/', 'src="/assets/' | replace: 'src="assets/', 'src="/assets/' }}</div>
-  <script>symba.post(
-    { {% for p in site.documents %}{{ p.path | split: '/' | last | remove: '.md' | jsonify }}: {{ p.url | relative_url | jsonify }}, {{ p.title | jsonify }}: {{ p.url | relative_url | jsonify }}, {% endfor %} },
-    { {% for f in site.static_files %}{% assign x = f.extname | downcase %}{% if x == '.png' or x == '.jpg' or x == '.jpeg' or x == '.gif' or x == '.webp' or x == '.svg' or x == '.avif' %}{{ f.name | jsonify }}: {{ f.path | relative_url | jsonify }}, {% endif %}{% endfor %} })</script>
-  {%- endif %}
-  {%- comment %} source: Drive 폴더 주소면 그 안의 사진을 격자로(크게 보기는 PhotoSwipe), 그 밖의 주소(유튜브, Drive 파일 등)면 자료 칸으로. 채우는 것은 assets/site.js {% endcomment %}
+  {%- comment %} source 가 Drive 폴더 주소면 그 안의 사진을 카드 폭 가득 격자로 (크게 보기는 PhotoSwipe) {% endcomment %}
   {%- if page.source contains '/folders/' %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
   <script src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"></script>
   <div class="gal post" id="gal" data-src="{{ page.source | escape }}" data-title="{{ page.title | escape }}"></div>
   <a class="btn" href="{{ back }}">← {{ t[k] }}</a>
-  {%- elsif page.source %}
-  <div id="sv" data-src="{{ page.source | escape }}" data-open="{{ t.sem_open }}"></div>
   {%- endif %}
 </article></div>
