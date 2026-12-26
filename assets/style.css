@@ -23,10 +23,6 @@ h2{font-size:28px;font-weight:500;margin:56px 0 10px}
 
 /* ── 상단 메뉴 (고정, 반투명) · 바닥 ── */
 nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:20px 12px;position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-/* 페이지를 옮길 때 헤더는 제자리에 두고 본문만 부드럽게 바꿈 (지원하지 않는 브라우저는 예전처럼 통째로 바뀜). 움직임 줄이기 설정이면 끔 */
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}nav{view-transition-name:nav}
-/* 헤더는 전환 효과에서 빼고 새 페이지의 모양으로 바로 둠. 그냥 두면 접혀 있던 헤더(좁은 화면에서 내렸을 때)가 펼쳐지며 찌그러져 보임 */
-::view-transition-group(nav),::view-transition-new(nav){animation:none}::view-transition-old(nav){display:none}}
 nav img{display:block}
 .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 32px;font-weight:400}
 .links a:hover,.links a[aria-current]{text-decoration:underline;text-underline-offset:6px}
