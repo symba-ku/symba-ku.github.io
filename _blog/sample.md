@@ -1,7 +1,7 @@
 ---
 title: 블로그 글 쓰는 법
 date: 2026-12-25
-updated: 2026-12-26
+updated: 2026-12-27
 tags:
   - 안내
 description: symba 블로그에 글을 쓰는 방법과 쓸 수 있는 문법
