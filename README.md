@@ -29,7 +29,8 @@ Hidden rows and folders are only left out of the pages. Anyone with the Drive li
 ## Blog (needs a commit)
 
 Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_posts/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` math. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, tags.
-Large photos: upload to Google Drive, share the file (or its folder) as "anyone with the link", and write `![caption](the share link)` or put the share link alone on a line. The post page turns it into the picture (`![caption|480](link)` sets the width). For a PDF or slides the first page is shown and links to the file.
+Large photos: upload to Google Drive, share the file (or its folder) as "anyone with the link", and write `![caption](the share link)` or put the share link alone on a line. The post page turns it into the picture (`![caption|480](link)` sets the width). A share link alone on a line also works for a video in Drive (it becomes a player) and for a PDF or slides (the first page is shown and links to the file).
+Small pictures can simply be pasted in Obsidian: they are saved to `assets/blog/` and committed with the post.
 
 Seminar and gallery texts (from the sheet) are cleaned with DOMPurify and understand callouts, `==highlight==`, `%%comments%%` and `$math$` too.
 
