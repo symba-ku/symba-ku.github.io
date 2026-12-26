@@ -1,11 +1,12 @@
 ---
-title: (샘플) 영상이 들어간 세미나 게시물 예시
+title: 영상이 들어간 세미나 게시물 예시
 date: 2026-12-02
-speaker: 
+speaker:
 tags: []
 source: https://www.youtube.com/watch?v=jNQXAC9IVRw
-description: 
+description:
 published: true
+updated: 2026-12-27
 ---
 세미나를 소개하는 글을 여기에 씁니다. 노트에 적은 내용이 그대로 나옵니다.
 

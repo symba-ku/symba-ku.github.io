@@ -1,8 +1,8 @@
 ---
-title: 
-speaker: 
+title:
+speaker:
 tags: []
-source: 
-description: 
+source:
+description:
 published: true
 ---
