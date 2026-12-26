@@ -16,6 +16,7 @@
 <link rel="alternate icon" type="image/png" href="{{ '/assets/logo/favicon-64.png' | relative_url }}">
 <link rel="apple-touch-icon" href="{{ '/assets/logo/symba-app-icon-180.png' | relative_url }}">
 <script>/* 저장된 선택이 없으면 시스템 설정을 따름 */(function(){var s=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',s==='dark'||(!s&&matchMedia('(prefers-color-scheme: dark)').matches))})()</script>
+<script>/* 삼성 인터넷은 페이지 전환 효과(style.css 의 @view-transition) 도중, 화면보다 긴 페이지를 세로로 눌러 그려서 본문이 위로 올라갔다 내려옴 (2026-12-27 화면 녹화로 확인). 그 브라우저에서는 효과를 건너뜀 */if(/SamsungBrowser/.test(navigator.userAgent))addEventListener('pagereveal',function(e){if(e.viewTransition)e.viewTransition.skipTransition()})</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 {%- comment %} ?v= 는 올릴 때마다 바뀜: 브라우저가 옛 스타일을 기억하고 있다가 새 페이지와 어긋나는 일을 막음 {% endcomment %}
 <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
