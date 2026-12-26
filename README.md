@@ -28,7 +28,7 @@ Hidden rows and folders are only left out of the pages. Anyone with the Drive li
 
 ## Blog
 
-Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_posts/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Do not use `[[wikilinks]]`, callouts or `$inline$` math.
+Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_posts/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` math. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, tags.
  (needs a commit)
 
 One Markdown file in `_posts/` is one post. Name it `2026-12-25-some-title.md`; the address becomes `/blog/some-title/`.
