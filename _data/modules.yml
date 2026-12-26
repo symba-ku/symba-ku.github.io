@@ -7,6 +7,6 @@ publications: true  # 최근 논문 칸 + 논문 페이지 (_data/publications.y
 people: false       # 구성원 칸 (_data/people.yml)
 news: true         # 소식 칸 (Google 시트 news 탭, ID는 _config.yml)
 seminars: true    # 세미나 칸 (Google 시트 seminars 탭)
-blog: true         # 블로그 메뉴 + 목록 페이지 (_posts/ 의 마크다운 파일)
+blog: true         # 블로그 메뉴 + 목록 페이지 (Google 시트 blog 탭 ← Drive 의 blog 폴더)
 gallery: true      # 갤러리 칸 (Drive 폴더의 사진)
 join: false         # 모집 칸 (문구는 _data/t.yml, 메일은 _config.yml 의 email)

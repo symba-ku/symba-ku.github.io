@@ -26,16 +26,23 @@ The Drive items live in one folder and are shared as "anyone with the link".
 
 Hidden rows and folders are only left out of the pages. Anyone with the Drive link can still open them.
 
-## Blog
+## Blog (no commit needed)
 
-Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_posts/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` math. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, tags.
- (needs a commit)
+Posts are Markdown files in the `blog` folder that sits next to the sheet in Drive. That folder is private; write there with Obsidian or any other editor.
+A Google Apps Script (`_apps-script/blog-sync.gs`, installed once under the owner's Google account, runs every 5 minutes) copies the posts into the `blog` tab of the sheet, and the site reads that tab.
+Never edit the `blog` tab by hand: it is rewritten whenever a post changes.
 
-One Markdown file in `_posts/` is one post. Name it `2026-12-25-some-title.md`; the address becomes `/blog/some-title/`.
-Start the file with `---`, `title: The title`, `---`, then write the text. Add `lang: en` for a post in English (the default is `ko`).
-Math: wrap LaTeX in `$$ … $$` (inline inside a sentence, or alone in a paragraph for a centred block). A single `$` does not work.
-A post dated in the future is not shown until that day. Both `/blog/` and `/ko/blog/` list every post.
-On github.com: open `_posts`, Add file → Create new file, write, Commit.
+- One post is a `.md` file directly in `blog`, or a sub-folder holding one `.md` and its images.
+- Name the file or folder `2026-12-25-some-title`. The address becomes `/blog/?p=2026-12-25-some-title`.
+  Date: `date:` in the front matter, else the date in the name, else the day the file was created.
+  Title: `title:` in the front matter, else a first line `# Title`, else the name.
+- Hidden: a name starting with `_`, or `draft: true` in the front matter.
+- Images: paste them in the editor. The script looks for the file in the post's folder, then in `blog`, then in the folder above, copies it into `blog-public` (shared by link) and points the post at that copy. Hiding or deleting a post removes its copies.
+- Also understood: a line holding only a YouTube URL (video), `[[other post|label]]`, `![[image.png|width]]`, `![alt|width](image.png)`, `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` and `$$block$$` math. Not understood: note embeds (`![[note]]`), links to a heading, block references, plugin syntax.
+  Seminar and gallery texts go through the same code, so the same syntax works there (except links to posts).
+- Text is cleaned with DOMPurify before it is shown, so raw HTML with scripts or event handlers is dropped.
+- Both `/blog/` and `/ko/blog/` list every post.
+- Installing the script: see the top of `_apps-script/blog-sync.gs`. Its test: `node _apps-script/blog-sync.test.js`.
 
 ## Editing the site
 
