@@ -8,8 +8,30 @@ layout: default
 {%- assign d = page.date | default: site.time | date: '%Y-%m-%d' -%}
 {%- assign u = page.updated | date: '%Y-%m-%d' -%}
 {%- assign body = content | strip -%}
+{%- comment %} 본문과 자료 칸. Obsidian 문법은 symba.post 가 바꿈. source 가 유튜브·Drive 파일 같은 주소면 자료 칸으로 (둘 다 assets/site.js) {% endcomment -%}
+{%- capture text %}
+      {%- if body != '' %}
+      <div class="md">{% include md.html html=content %}</div>
+      {% include postjs.html %}
+      {%- endif %}
+      {%- if page.source %}{% unless page.source contains '/folders/' %}
+      <div id="sv" data-src="{{ page.source | escape }}" data-open="{{ t.sem_open }}"></div>
+      {%- endunless %}{% endif %}
+{%- endcapture -%}
 <div class="g"><article class="t s12">
-  {%- comment %} 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 좁은 화면에서는 위아래로 쌓임 {% endcomment %}
+  {%- if k == 'gallery' %}
+  {%- comment %} 갤러리 글은 사진이 먼저 보이게 머리를 한 줄로: 뒤로 가기와 날짜, 큰 제목, 칩, 글 {% endcomment %}
+  <div class="hrow">
+    <a class="cap" href="{{ back }}">← {{ t[k] }}</a>
+    <span class="cap">{{ d }}{% if page.updated and u != '' and u != d %} · {{ t.updated }} {{ u }}{% endif %}</span>
+  </div>
+  <h1 class="h">{{ page.title }}</h1>
+  {%- if page.tags.size > 0 %}
+  <p class="tags">{% for g in page.tags %}<span>{{ g }}</span>{% endfor %}</p>
+  {%- endif %}
+  {{ text }}
+  {%- else %}
+  {%- comment %} 블로그·세미나 글: 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 좁은 화면에서는 위아래로 쌓임 {% endcomment %}
   <div class="split">
     <header class="side">
       <a class="cap" href="{{ back }}">← {{ t[k] }}</a>
@@ -27,18 +49,9 @@ layout: default
         {%- endif %}
       </dl>
     </header>
-    <div class="body">
-      {%- comment %} 본문. Obsidian 문법은 symba.post 가 바꿈 (assets/site.js) {% endcomment %}
-      {%- if body != '' %}
-      <div class="md">{% include md.html html=content %}</div>
-      {% include postjs.html %}
-      {%- endif %}
-      {%- comment %} source 가 유튜브·Drive 파일 같은 주소면 자료 칸으로. 채우는 것은 assets/site.js {% endcomment %}
-      {%- if page.source %}{% unless page.source contains '/folders/' %}
-      <div id="sv" data-src="{{ page.source | escape }}" data-open="{{ t.sem_open }}"></div>
-      {%- endunless %}{% endif %}
-    </div>
+    <div class="body">{{ text }}</div>
   </div>
+  {%- endif %}
   {%- comment %} source 가 Drive 폴더 주소면 그 안의 사진을 카드 폭 가득 격자로 (크게 보기는 PhotoSwipe) {% endcomment %}
   {%- if page.source contains '/folders/' %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">

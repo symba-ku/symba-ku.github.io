@@ -111,7 +111,10 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:13px;line-height:1;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
 .tags .sp{color:var(--ink)}/* 발표자 칩은 태그보다 진하게 */
-.split+.gal{margin-top:28px}/* 갤러리 글의 사진 격자는 뼈대 아래에 카드 폭 가득 */
+/* 갤러리 글의 머리: 뒤로 가기와 날짜를 한 줄에, 큰 제목 아래에 칩, 글은 900px 까지 */
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:6px}
+.hrow~.tags{margin:-8px 0 28px}
+.hrow~.md{max-width:900px}
 .md{margin-bottom:22px}
 .md>:first-child{margin-top:0}
 .md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}
