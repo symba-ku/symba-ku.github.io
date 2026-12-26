@@ -41,9 +41,7 @@ layout: default
         {%- if page.updated and u != '' and u != d %}
         <div><dt class="cap">{{ t.updated }}</dt><dd>{{ u }}</dd></div>
         {%- endif %}
-        {%- if page.speaker %}
-        <div><dt class="cap">{{ t.speaker }}</dt><dd>{{ page.speaker | join: ', ' }}</dd></div>
-        {%- endif %}
+        {%- include info.html p=page %}
         {%- if page.tags.size > 0 %}
         <div><dt class="cap">{{ t.tags }}</dt><dd class="tags">{% for g in page.tags %}<span>{{ g }}</span>{% endfor %}</dd></div>
         {%- endif %}

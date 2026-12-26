@@ -1,0 +1,27 @@
+{%- comment %} 세미나 정보 줄: 노트의 properties 가운데 채운 것만 나옴 (time, place, speaker + affiliation, paper + paper_link). p 는 글.
+  time 을 따옴표 없이 16:00 으로 적으면 YAML 이 960(분)이라는 숫자로 읽으므로 다시 16:00 으로 바꿈 {% endcomment -%}
+{%- assign p = include.p -%}
+{%- assign t = site.data.t -%}
+{%- assign time = p.time | append: '' -%}
+{%- assign n = p.time | plus: 0 | round -%}
+{%- assign ns = n | append: '' -%}
+{%- assign whole = time | split: '.' | first -%}
+{%- if whole == ns and n >= 60 -%}
+  {%- assign h = n | divided_by: 60 -%}
+  {%- assign m = n | modulo: 60 | prepend: '0' | slice: -2, 2 -%}
+  {%- assign time = h | append: ':' | append: m -%}
+{%- endif -%}
+{%- if time != '' %}
+<div><dt class="cap">{{ t.time }}</dt><dd>{{ time }}</dd></div>
+{%- endif %}
+{%- if p.place %}
+<div><dt class="cap">{{ t.place }}</dt><dd>{{ p.place }}</dd></div>
+{%- endif %}
+{%- if p.speaker or p.affiliation %}
+<div><dt class="cap">{{ t.speaker }}</dt><dd>{{ p.speaker | join: ', ' }}{% if p.affiliation %}<small>{{ p.affiliation }}</small>{% endif %}</dd></div>
+{%- endif %}
+{%- if p.paper or p.paper_link %}
+<div><dt class="cap">{{ t.paper }}</dt><dd>
+  {%- if p.paper_link %}<a class="u" href="{{ p.paper_link | escape }}" target="_blank" rel="noopener">{{ p.paper | default: p.paper_link }} ↗</a>{% else %}{{ p.paper }}{% endif -%}
+</dd></div>
+{%- endif %}

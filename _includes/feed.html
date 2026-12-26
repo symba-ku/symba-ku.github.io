@@ -1,4 +1,4 @@
-{%- comment %} 펼친 글 목록: 글마다 칸 하나, 왼쪽에 날짜·제목·발표자·태그, 오른쪽에 본문 미리 보기. kind 는 폴더 이름(blog, seminars).
+{%- comment %} 펼친 글 목록: 글마다 칸 하나, 왼쪽에 날짜·제목·세미나 정보(_includes/info.html)·태그, 오른쪽에 본문 미리 보기. kind 는 폴더 이름(blog, seminars).
   길어서 잘린 글에만 Read more 가 보이고(assets/site.js 의 feed), source 가 유튜브면 영상 그림이 먼저 나옴.
   shortcut: 모든 글을 한 페이지에 그림, 글이 수십 편을 넘으면 쪽 나누기를 넣음 {% endcomment -%}
 {%- assign posts = site[include.kind] | sort: 'date', 'last' | reverse -%}
@@ -9,8 +9,10 @@
   <header class="side">
     <span class="cap">{{ p.date | default: site.time | date: '%Y-%m-%d' }}</span>
     <h2><a href="{{ url }}">{{ p.title }}</a></h2>
-    {%- if p.speaker %}
-    <dl class="meta"><div><dt class="cap">{{ site.data.t.speaker }}</dt><dd>{{ p.speaker | join: ', ' }}</dd></div></dl>
+    {%- capture info %}{% include info.html p=p %}{% endcapture %}
+    {%- assign info = info | strip %}
+    {%- if info != '' %}
+    <dl class="meta">{{ info }}</dl>
     {%- endif %}
     {%- if p.tags.size > 0 %}
     <p class="tags">{% for g in p.tags %}<span>{{ g }}</span>{% endfor %}</p>

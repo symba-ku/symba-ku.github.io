@@ -15,6 +15,9 @@ published: Published
 date: Date
 updated: Updated
 speaker: Speaker
+time: Time
+place: Place
+paper: Paper
 tags: Tags
 read_more: Read more
 sem_all: All seminars
