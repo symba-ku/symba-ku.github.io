@@ -28,17 +28,26 @@ Hidden rows and folders are only left out of the pages. Anyone with the Drive li
 
 ## Blog (needs a commit)
 
-Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_posts/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` math. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, tags.
+Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_blog/`, templates in `_templates/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` math. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, `#tags` written inside the text.
 Large photos: upload to Google Drive, share the file (or its folder) as "anyone with the link", and write `![caption](the share link)` or put the share link alone on a line. The post page turns it into the picture (`![caption|480](link)` sets the width). A share link alone on a line also works for a video in Drive (it becomes a player) and for a PDF or slides (the first page is shown and links to the file).
 Small pictures can simply be pasted in Obsidian: they are saved to `assets/blog/` and committed with the post.
 
 Seminar and gallery texts (from the sheet) are cleaned with DOMPurify and understand callouts, `==highlight==`, `%%comments%%` and `$math$` too.
 
-One Markdown file in `_posts/` is one post. Name it `2026-12-25-some-title.md`; the address becomes `/blog/some-title/`.
-Start the file with `---`, `title: The title`, `---`, then write the text. Add `lang: en` for a post in English (the default is `ko`).
+One Markdown file in `_blog/` is one post. Name the file anything: the name becomes the address (`my note.md` → `/blog/my-note/`), so renaming a file changes its address. An old-style name like `2026-12-25-some-title.md` still works (date read from the name, address `/blog/some-title/`).
+Start the file with properties between two `---` lines, then write the text. In Obsidian, insert the template `post` (`_templates/post.md`); it fills in today's date.
+
+- `title`: the title. Left empty, the file name is used.
+- `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out, the day of the last site build is used.
+- `updated`: the day it was last edited, changed by hand. Shown next to the date when the two differ.
+- `tags`: a list, shown under the title as `#tag`. There are no tag pages.
+- `description`: one line for search engines and link previews.
+- `published`: `false` keeps the post off the site. The file can still be read in this public repository.
+- `lang: en` for a post in English (the default is `ko`). Not in the template; add it when needed.
+
 Math: wrap LaTeX in `$$ … $$` (inline inside a sentence, or alone in a paragraph for a centred block). A single `$` does not work.
-A post dated in the future is not shown until that day. Both `/blog/` and `/ko/blog/` list every post.
-On github.com: open `_posts`, Add file → Create new file, write, Commit.
+A post dated in the future is shown right away. Both `/blog/` and `/ko/blog/` list every post.
+On github.com: open `_blog`, Add file → Create new file, write, Commit.
 
 ## Editing the site
 

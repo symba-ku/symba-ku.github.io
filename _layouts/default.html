@@ -9,9 +9,9 @@
 {%- comment %} 이 사이트가 어두운 화면을 직접 지원한다고 알림. 없으면 삼성 인터넷 등이 색을 제멋대로 다시 칠함(강제 다크) {% endcomment %}
 <meta name="color-scheme" content="light dark">
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
-<meta name="description" content="{{ t.lead }}">
+<meta name="description" content="{{ page.description | escape | default: t.lead }}">
 <meta property="og:title" content="{{ site.title }}">
-<meta property="og:description" content="{{ t.lead }}">
+<meta property="og:description" content="{{ page.description | escape | default: t.lead }}">
 <meta property="og:image" content="{{ '/assets/logo/symba-app-icon-512.png' | absolute_url }}">
 <link rel="icon" type="image/svg+xml" href="{{ '/assets/logo/favicon.svg' | relative_url }}">
 <link rel="alternate icon" type="image/png" href="{{ '/assets/logo/favicon-64.png' | relative_url }}">

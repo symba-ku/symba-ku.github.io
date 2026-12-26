@@ -28,7 +28,7 @@ function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
 // 날짜 칸을 2026-12-25 로. 시트에서 날짜 서식이면 값이 Date(2026,11,25)(달은 0부터)로, 글자면 쓴 그대로 옴
 function day(c){if(!c)return '';var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v);return m?m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2):String(c.f||c.v||'')}
 // 세미나·갤러리 글에서 Obsidian 문법 중 marked 가 모르는 것을 바꿈: ![[경로/사진.png|폭]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…)
-// [[글|표시]] 는 이을 곳이 없으므로 표시 글자만 남김. 블로그 글(_posts)은 _layouts/post.html 이 따로 처리함
+// [[글|표시]] 는 이을 곳이 없으므로 표시 글자만 남김. 블로그 글(_blog)은 _layouts/post.html 이 따로 처리함
 function obs(md){
   md.querySelectorAll('img').forEach(function(i){var m=/^(.*)\|(\d+)$/.exec(i.alt);if(m){i.alt=m[1];i.style.width=m[2]+'px'}});
   // shortcut: 콜아웃 제목 줄에 굵게·링크 같은 꾸밈이 있으면 제목이 잘릴 수 있음. 그런 글이 생기면 고침

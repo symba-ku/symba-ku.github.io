@@ -2,11 +2,12 @@
 layout: default
 ---
 {%- assign t = site.data.t[page.lang] -%}
-{% if site.data.modules.blog %}<div class="g"><article class="t s12"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><p class="cap">{{ page.date | date: '%Y-%m-%d' }}</p><h1 class="h">{{ page.title }}</h1><div class="md">{{ content | replace: 'src="../assets/', 'src="/assets/' | replace: 'src="assets/', 'src="/assets/' }}</div></article></div>
+{%- assign d = page.date | default: site.time | date: '%Y-%m-%d' -%}{%- assign u = page.updated | date: '%Y-%m-%d' -%}
+{% if site.data.modules.blog %}<div class="g"><article class="t s12"><a class="cap gb" href="{{ t.blog_url | relative_url }}">← {{ t.blog }}</a><p class="cap">{{ d }}{% if page.updated and u != '' and u != d %} · {{ t.updated }} {{ u }}{% endif %}</p><h1 class="h">{{ page.title }}</h1>{% if page.tags.size > 0 %}<p class="muted tags">{% for g in page.tags %}#{{ g }} {% endfor %}</p>{% endif %}<div class="md">{{ content | replace: 'src="../assets/', 'src="/assets/' | replace: 'src="assets/', 'src="/assets/' }}</div></article></div>
 {%- comment %} 사진: Obsidian 이 적는 assets/… 경로를 위에서 /assets/… 로 고침. 영상: 유튜브 주소만 있는 줄을 16:9 영상으로 바꿈 {% endcomment %}
 <script>/* Obsidian 문법 중 kramdown 이 모르는 것을 여기서 바꿈: ![[사진.png|폭]], [[다른 글|표시]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…), Drive 공유 링크 사진 */
 (function(){var md=document.querySelector('.md');if(!md)return;
-var POSTS={ {% for p in site.posts %}{{ p.path | split: '/' | last | remove: '.md' | jsonify }}:{{ p.url | relative_url | jsonify }},{{ p.title | jsonify }}:{{ p.url | relative_url | jsonify }},{% endfor %} };
+var POSTS={ {% for p in site.blog %}{{ p.path | split: '/' | last | remove: '.md' | jsonify }}:{{ p.url | relative_url | jsonify }},{{ p.title | jsonify }}:{{ p.url | relative_url | jsonify }},{% endfor %} };
 function E(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
 md.querySelectorAll('img').forEach(function(i){var m=/^(.*)\|(\d+)$/.exec(i.alt);if(m){i.alt=m[1];i.style.width=m[2]+'px'}});
 // shortcut: 콜아웃 제목 줄에 굵게·링크 같은 꾸밈이 있으면 제목이 잘릴 수 있음. 그런 글이 생기면 고침
