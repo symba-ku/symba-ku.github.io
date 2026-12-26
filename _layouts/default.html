@@ -38,7 +38,10 @@
 </nav>
 <script>/* 좁은 화면: 내리면 메뉴 줄을 접고 올리면 바로 펼침 (모양은 style.css 의 nav.min) */(function(){var n=document.querySelector('nav'),y=0;addEventListener('scroll',function(){var s=scrollY;if(Math.abs(s-y)<6)return;n.classList.toggle('min',s>y&&s>80);y=s},{passive:true});
 /* 메뉴 줄이 넘칠 때, 더 있는 쪽 끝만 흐리게 */
-var l=n.querySelector('.links');function f(){l.style.setProperty('--l',l.scrollLeft>2?'72px':'0px');l.style.setProperty('--r',l.scrollLeft+l.clientWidth<l.scrollWidth-2?'72px':'0px')}
+var l=n.querySelector('.links');
+/* 메뉴 줄을 옆으로 밀어 둔 자리를 기억해, 다른 페이지로 가도 그 자리에서 시작함 (탭을 닫으면 잊음). 화면에 그리기 전에 맞추므로 튀지 않음 */
+l.scrollLeft=+sessionStorage.getItem('nav')||0;
+function f(){sessionStorage.setItem('nav',l.scrollLeft);l.style.setProperty('--l',l.scrollLeft>2?'72px':'0px');l.style.setProperty('--r',l.scrollLeft+l.clientWidth<l.scrollWidth-2?'72px':'0px')}
 l.addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f();
 /* 부드러운 스크롤은 다 불러온 뒤에 켬. 처음부터 켜면 다른 페이지에서 #research 로 올 때 불러오는 도중에 끊겨 맨 위에 멈춤 */
 addEventListener('load',function(){var e=document.getElementById(location.hash.slice(1));if(e&&scrollY>0)e.scrollIntoView();/* 글꼴이 늦게 와 어긋난 자리를 다시 맞춤 */document.documentElement.style.scrollBehavior='smooth'})})()</script>
