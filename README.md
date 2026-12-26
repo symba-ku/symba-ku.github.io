@@ -26,7 +26,10 @@ The Drive items live in one folder and are shared as "anyone with the link".
 
 Hidden rows and folders are only left out of the pages. Anyone with the Drive link can still open them.
 
-## Blog (needs a commit)
+## Blog
+
+Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_posts/`). Paste an image and it just works; a line holding only a YouTube URL becomes a video. Do not use `[[wikilinks]]`, callouts or `$inline$` math.
+ (needs a commit)
 
 One Markdown file in `_posts/` is one post. Name it `2026-12-25-some-title.md`; the address becomes `/blog/some-title/`.
 Start the file with `---`, `title: The title`, `---`, then write the text. Add `lang: en` for a post in English (the default is `ko`).
