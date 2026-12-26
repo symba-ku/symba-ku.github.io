@@ -2,6 +2,7 @@
 <dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>
 {%- if include.post %}
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
 <script src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"></script>
 {%- endif %}
@@ -26,10 +27,37 @@ function tab(name){return fetch('https://docs.google.com/spreadsheets/d/'+SHEET+
 function off(c){var v=c&&c.v;return v===false||String(v).toUpperCase()=='FALSE'}
 // 날짜 칸을 2026-12-25 로. 시트에서 날짜 서식이면 값이 Date(2026,11,25)(달은 0부터)로, 글자면 쓴 그대로 옴
 function day(c){if(!c)return '';var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v);return m?m[1]+'-'+('0'+(+m[2]+1)).slice(-2)+'-'+('0'+m[3]).slice(-2):String(c.f||c.v||'')}
-// 글(마크다운)을 n 에 채움. 유튜브 주소만 적힌 줄은 영상으로 바꿈
+// 세미나·갤러리 글에서 Obsidian 문법 중 marked 가 모르는 것을 바꿈: ![[경로/사진.png|폭]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…)
+// [[글|표시]] 는 이을 곳이 없으므로 표시 글자만 남김. 블로그 글(_posts)은 _layouts/post.html 이 따로 처리함
+function obs(md){
+  md.querySelectorAll('img').forEach(function(i){var m=/^(.*)\|(\d+)$/.exec(i.alt);if(m){i.alt=m[1];i.style.width=m[2]+'px'}});
+  // shortcut: 콜아웃 제목 줄에 굵게·링크 같은 꾸밈이 있으면 제목이 잘릴 수 있음. 그런 글이 생기면 고침
+  md.querySelectorAll('blockquote').forEach(function(q){var p=q.firstElementChild,t=p&&p.firstChild,re=/^\[!(\w+)\][+-]?[ \t]*([^\n]*)\n?/,m=t&&t.nodeType==3&&re.exec(t.textContent);if(!m)return;
+    t.textContent=t.textContent.replace(re,'');q.className='callout';q.prepend(el('b',m[2].trim()||m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()));if(!p.textContent.trim()&&!p.children.length)p.remove()});
+  var w=document.createTreeWalker(md,NodeFilter.SHOW_TEXT),ns=[],x,re=/%%[\s\S]*?%%|!\[\[([^\]|]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|(\d+))?\]\]|\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|==([^=\n]+)==/gi;
+  while(x=w.nextNode())if(!x.parentElement.closest('code,pre'))ns.push(x);
+  ns.forEach(function(x){var s=x.textContent,f=document.createDocumentFragment(),at=0,m;re.lastIndex=0;if(!re.test(s))return;re.lastIndex=0;
+    while(m=re.exec(s)){f.append(s.slice(at,m.index));at=re.lastIndex;
+      // 사진은 사이트 안 경로(assets/…)로 적은 것만 그림. 이름만 적은 것은 찾을 곳이 없어 글자로 둠
+      if(m[1]){var u=m[1].trim().replace(/^\//,'');if(u.indexOf('/')<0)f.append(m[0]);else{var i=el('img');i.src={{ '/' | relative_url | jsonify }}+encodeURI(u);i.alt='';if(m[2])i.style.width=m[2]+'px';f.append(i)}}
+      else if(m[3])f.append(m[4]||m[3])
+      else if(m[5])f.append(el('mark',m[5]))}
+    f.append(s.slice(at));x.replaceWith(f)})}
+// 글(마크다운)을 n 에 채움. 순서: 수식을 빼 둠 → marked → 정제(DOMPurify: 스크립트·이벤트 속성 제거) → 수식 되돌림 → Obsidian 문법 → 유튜브 → 수식 그리기
 function fillmd(n,body){
-  var b=body.replace(/^[ \t]*(https:\/\/\S+)[ \t]*$/gm,function(l,u){var v=yt(u);return v?'<div class="yt"><iframe src="'+ytsrc(v)+'" title="YouTube" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>':l});
-  if(window.marked)n.innerHTML=marked.parse(b);else n.textContent=body}
+  if(!window.marked||!window.DOMPurify){n.textContent=body;return}
+  // 수식($…$, $$…$$)은 marked 가 _ 나 \ 를 건드리지 않게 빼 둠. 코드 구간(`…`, ```…```) 안의 $ 는 그대로 둠
+  var math=[],b=body.replace(/(```[\s\S]*?```|`[^`\n]*`)|\$\$[\s\S]+?\$\$|\$[^\s$](?:[^$\n]*[^\s$])?\$/g,function(m,code){if(code)return m;math.push(m);return '⟦'+(math.length-1)+'⟧'})
+    // 유튜브 주소만 적힌 줄은 따로 문단이 되게 띄워 둠
+    .replace(/^[ \t]*(https:\/\/\S+)[ \t]*$/gm,function(l,u){return yt(u)?'\n\n'+u+'\n\n':l});
+  n.innerHTML=DOMPurify.sanitize(marked.parse(b)).replace(/⟦(\d+)⟧/g,function(_,i){
+    // MathJax 에는 \( \) · \[ \] 로만 넘김: $ 를 수식 표시로 켜 두면 "$5 and $10" 같은 돈 표기도 수식이 됨
+    var m=math[i],k=m.slice(0,2)=='$$'?2:1;return (k>1?'\\[':'\\(')+m.slice(k,-k).replace(/&/g,'&amp;').replace(/</g,'&lt;')+(k>1?'\\]':'\\)')});
+  obs(n);
+  n.querySelectorAll('p').forEach(function(p){var u=p.textContent.trim(),v=/^\S+$/.test(u)&&yt(u);if(!v)return;
+    var d=el('div','','yt'),f=el('iframe');f.src=ytsrc(v);f.title='YouTube';f.loading='lazy';f.allow='fullscreen; picture-in-picture';f.allowFullscreen=true;d.append(f);p.replaceWith(d)});
+  // 수식이 있는 글에서만 MathJax 를 불러옴. 이미 있으면 이 글만 다시 그림
+  if(math.length){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([n]);else if(!window.MathJax){window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};var js=el('script');js.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js';document.head.append(js)}}}
 // 소식·세미나 목록. 한 줄 = {d:날짜, t:내용, s:발표자, u:링크, b:글, k:주소에 쓰는 이름}. 날짜가 최신인 줄이 위로 옴
 // 시트 열 순서 — news: 날짜, 내용, 링크, 보이기 / seminars: 날짜, 제목, 발표자, 자료 링크, 보이기, 글(마크다운)
 // 세미나는 Drive 폴더(seminar_folder_id)의 파일도 한 줄씩 됨: 파일 이름 "2026-12-25 제목 - 발표자.pdf", _ 로 시작하면 숨김
