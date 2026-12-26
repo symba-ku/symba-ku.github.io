@@ -3,16 +3,22 @@ description: Symbiotic AI Lab at Konkuk University. Human-Centered AI at the int
 exclude: [README.md]
 timezone: Asia/Seoul  # 글 날짜를 한국 시간으로 봄
 future: true  # 날짜가 앞날인 글도 바로 보임 (끄면 목록에는 뜨는데 글 페이지는 안 만들어짐). 글을 감추려면 글 머리에 published: false
-# 블로그 글은 _blog/ 폴더의 마크다운 파일. 파일 이름에 날짜가 없어도 되고, 날짜는 글 머리의 date 에서 읽음 (_posts 는 파일 이름에 날짜가 있어야 해서 쓰지 않음)
+# 글은 종류마다 폴더 하나: _blog/ · _gallery/ · _seminars/ 의 마크다운 파일 하나가 글 하나. 셋 다 같은 글 화면(_layouts/post.html)을 씀
+# 파일 이름에 날짜가 없어도 되고, 날짜는 글 머리의 date 에서 읽음 (_posts 는 파일 이름에 날짜가 있어야 해서 쓰지 않음)
+# 종류를 늘리려면: 여기에 한 줄, 아래 defaults 에 한 줄, _data/modules.yml 과 _data/t.yml 에 같은 이름의 줄, 목록 페이지(이름/index.html)
 collections:
   blog: {output: true, permalink: "/blog/:title/"}
+  gallery: {output: true, permalink: "/gallery/:title/"}
+  seminars: {output: true, permalink: "/seminars/:title/"}
 # 글의 기본값. 영어로 쓴 글은 글 머리에 lang: en
 defaults:
   - scope: {type: blog}
     values: {layout: post, lang: ko, blog: true}
+  - scope: {type: gallery}
+    values: {layout: post, lang: ko, gal: true}
+  - scope: {type: seminars}
+    values: {layout: post, lang: ko}
 
-# 소식·세미나·갤러리는 Google Drive에서 읽습니다. 셋 다 "링크가 있는 모든 사용자" 공개여야 합니다.
-sheet_id: 1HV8oUBjwAgKT9Pvc-DYEjkEOfRQlKwYnQxKKTOdOu8s  # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, seminars
-seminar_folder_id: 1R_WQCNRzTTjopqpt-BXRNNs9ixbSfvLt  # 세미나 자료 폴더 주소의 /folders/ 뒤 문자열 (파일 하나가 한 줄)
-gallery_folder_id: 1V_zm6XsknogZ6DoSOcUCUxlh2LojFaCC  # 사진 폴더 주소의 /folders/ 뒤 문자열
+# 소식과 논문은 Google 시트에서, 갤러리 사진은 글의 source 에 적은 Drive 폴더에서 읽습니다. 모두 "링크가 있는 모든 사용자" 공개여야 합니다.
+sheet_id: 1HV8oUBjwAgKT9Pvc-DYEjkEOfRQlKwYnQxKKTOdOu8s  # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, publications, coauthors
 google_api_key: AIzaSyB_qKhgCV0ssB61iQuUSaZGJARMCEmrCrs  # 갤러리용 Google Cloud API 키 (Drive API 전용, 이 사이트 주소로 제한)

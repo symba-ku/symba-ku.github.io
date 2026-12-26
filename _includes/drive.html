@@ -1,24 +1,25 @@
-{%- comment %} 소식·세미나는 Google 시트, 갤러리는 Drive 폴더에서 읽음. ID는 _config.yml {% endcomment -%}
+{%- comment %} 소식은 Google 시트에서 읽고, 세미나와 갤러리는 저장소의 글(_seminars, _gallery)에서 만듦. 글이 하나도 없으면 칸을 그리지 않음 {% endcomment -%}
 {%- assign t = site.data.t -%}
 {%- assign m = site.data.modules -%}
+{%- assign sem = false -%}{%- if m.seminars and site.seminars.size > 0 %}{% assign sem = true %}{% endif -%}
 {%- if m.news %}
-<section class="t wht {% if m.seminars %}s6{% else %}s12{% endif %}" id="news">
+<section class="t wht {% if sem %}s6{% else %}s12{% endif %}" id="news">
   <p class="cap">{{ t.news }}</p>
   <ul class="pubs" data-sheet="news"></ul>
 </section>
 {%- endif %}
-{%- if m.seminars %}
+{%- if sem %}
 <section class="t wht {% if m.news %}s6{% else %}s12{% endif %}" id="seminars">
   <p class="cap">{{ t.seminars }}</p>
-  <ul class="pubs" data-sheet="seminars" data-limit="4" data-page="{{ t.sem | relative_url }}"></ul>
+  {% include list.html kind='seminars' limit=4 %}
   <a class="btn" href="{{ t.sem | relative_url }}">{{ t.sem_all }} →</a>
 </section>
 {%- endif %}
-{%- if m.gallery %}
+{%- if m.gallery and site.gallery.size > 0 %}
 <section class="t s12" id="gallery">
   <p class="cap">{{ t.gallery }}</p>
-  <div class="gal h3" id="gal" data-limit="3" data-page="{{ t.gal | relative_url }}"></div>
+  <div class="gal h3">{% include gcards.html limit=3 %}</div>
   <a class="btn" href="{{ t.gal | relative_url }}">{{ t.gal_all }} →</a>
 </section>
 {%- endif %}
-{%- if m.news or m.seminars or m.gallery %}{% include drive-js.html %}{% endif %}
+{%- if m.news or m.gallery %}{% include drive-js.html %}{% endif %}

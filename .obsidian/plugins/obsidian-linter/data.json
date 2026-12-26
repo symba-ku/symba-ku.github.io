@@ -300,9 +300,9 @@
   "foldersToIgnore": [],
   "filesToIgnore": [
     {
-      "match": "^(?!_blog/)",
+      "match": "^(?!_(blog|gallery|seminars)/)",
       "flags": "",
-      "label": "블로그 글(_blog)만 다룸"
+      "label": "글 폴더(_blog, _gallery, _seminars)만 다룸"
     }
   ],
   "linterLocale": "system-default",

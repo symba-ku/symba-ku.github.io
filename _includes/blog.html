@@ -1,3 +1,1 @@
-{%- assign t = site.data.t -%}
-{%- assign posts = site.blog | sort: 'date', 'last' | reverse -%}
-{% if site.data.modules.blog %}<div class="g"><section class="t s12"><h1 class="h">{{ page.title }}</h1><ul class="pubs">{% for p in posts %}<li><span class="venue">{{ p.date | default: site.time | date: '%Y-%m-%d' }}</span><div><a href="{{ p.url | relative_url }}">{{ p.title }}</a></div></li>{% endfor %}</ul></section></div>{% else %}<meta http-equiv="refresh" content="0;url={{ t.home | relative_url }}">{% endif %}
+{% if site.data.modules.blog %}<div class="g"><section class="t s12"><h1 class="h">{{ page.title }}</h1>{% include list.html kind='blog' %}</section></div>{% else %}<meta http-equiv="refresh" content="0;url={{ site.data.t.home | relative_url }}">{% endif %}

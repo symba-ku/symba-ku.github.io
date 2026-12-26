@@ -13,6 +13,14 @@
     {
       "folder": "_blog",
       "template": "_templates/post.md"
+    },
+    {
+      "folder": "_gallery",
+      "template": "_templates/gallery.md"
+    },
+    {
+      "folder": "_seminars",
+      "template": "_templates/seminar.md"
     }
   ],
   "file_templates": [],

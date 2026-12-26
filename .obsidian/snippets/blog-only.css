@@ -1,4 +1,4 @@
-/* 파일 탐색기에서 사이트 코드 폴더를 숨김. 글(_blog), 사진(assets/blog), 틀(_templates)만 보임. 끄려면 설정 > 모양 > CSS 스니펫 */
+/* 파일 탐색기에서 사이트 코드 폴더를 숨김. 글(_blog, _gallery, _seminars), 사진(assets/blog), 틀(_templates)만 보임. 끄려면 설정 > 모양 > CSS 스니펫 */
 .nav-folder:has(> .nav-folder-title[data-path="_data"]),
 .nav-folder:has(> .nav-folder-title[data-path="_includes"]),
 .nav-folder:has(> .nav-folder-title[data-path="_layouts"]),

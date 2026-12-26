@@ -100,7 +100,7 @@ a.gb.cap{display:inline-block;margin-bottom:12px}
 .gal a{cursor:zoom-in}
 .gal .ph{display:block;aspect-ratio:4/3}/* 사진을 기다리는 동안의 자리 칸. 보이지 않고 자리만 잡아 둠 (채워질 때 화면이 밀리지 않게) */
 .gal a.gc{cursor:pointer}.gal b{display:block;margin-top:10px;font-size:17px;font-weight:500}.gal small{font-size:13px;color:var(--muted)}
-.md{margin-bottom:22px}.md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}.md ul,.md ol{padding-left:22px}.md a{text-decoration:underline;text-underline-offset:3px}.md img{max-width:100%;border-radius:16px}article .md{max-width:900px}/* 글 머리: 뒤로 가기와 날짜를 한 줄에, 태그는 제목 아래 칩 */.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:6px}.hrow a.gb.cap{margin-bottom:0}.tags{margin:-8px 0 28px;display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:13px;line-height:1;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}/* 블로그 글은 읽기 좋은 폭으로 */.md h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin:30px 0 12px}/* 본문 안의 # 제목. 없으면 첫 화면용 큰 글자로 나옴 */.md h2,.md h3{font-size:22px;margin:26px 0 10px}.md code{font-size:.9em}
+.md{margin-bottom:22px}.md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}.md ul,.md ol{padding-left:22px}.md a{text-decoration:underline;text-underline-offset:3px}.md img{max-width:100%;border-radius:16px}article .md{max-width:900px}/* 글 머리: 뒤로 가기와 날짜를 한 줄에, 태그는 제목 아래 칩 */.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:6px}.hrow a.gb.cap{margin-bottom:0}.tags{margin:-8px 0 28px;display:flex;flex-wrap:wrap;gap:6px}.tags span{font-size:13px;line-height:1;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}.tags .sp{color:var(--ink)}/* 발표자 칩은 태그보다 진하게 *//* 블로그 글은 읽기 좋은 폭으로 */.md h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin:30px 0 12px}/* 본문 안의 # 제목. 없으면 첫 화면용 큰 글자로 나옴 */.md h2,.md h3{font-size:22px;margin:26px 0 10px}.md code{font-size:.9em}
 .md blockquote{margin:0 0 14px;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--muted)}.md blockquote.callout{border:0;border-radius:14px;padding:14px 18px 2px;background:var(--bg);color:var(--ink)}.callout>b{display:block;margin-bottom:6px;font-weight:600}.md mark{background:#ffe08a;color:#1D252D;padding:0 3px;border-radius:4px}
 
 /* ── 미리보기 창: Drive 문서를 iframe 으로 띄움 (사진 크게 보기는 PhotoSwipe) ── */
@@ -110,7 +110,7 @@ a.gb.cap{display:inline-block;margin-bottom:12px}
 div.yt{aspect-ratio:16/9;margin:0 0 14px;max-width:960px}div.doc{margin:0 0 4px;max-width:960px}
 div.yt iframe{display:block;width:100%;height:100%;border:0;border-radius:16px;background:var(--line)}
 div.doc img{display:block;width:100%;height:auto;border-radius:16px;outline:1px solid var(--line);outline-offset:-1px}
-.tags:has(>#ss:empty),#sm:empty{display:none}
+
 
 .pswp__img{border-radius:16px}/* PhotoSwipe 사진 모서리 (갤러리 격자와 같은 값) */
 
