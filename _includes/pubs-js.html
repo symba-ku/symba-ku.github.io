@@ -3,7 +3,7 @@
 <script>
 (function(){
 function el(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
-function sig(n){return n.textContent.replace(/\s+/g,'')+[].map.call(n.querySelectorAll('a'),function(a){return a.getAttribute('href')}).join()}
+function sig(n){return n.textContent.replace(/\s+/g,'')+[].map.call(n.querySelectorAll('a'),function(a){return a.getAttribute('href')}).join()+n.querySelectorAll('.co').length}
 // 공저자: 시트 coauthors 탭(ID, 약칭, Full name, 한글 이름, 소속, 홈페이지, Google Scholar, ORCID, 보이기)과 논문의 '저자 ID' 칸을 순서대로 짝지음.
 // 약칭이 같은 사람(Kim, K.)이 있어 이름이 아니라 ID 로 찾음. 사람 수와 ID 수가 다르면 그 논문은 글자만 보임
 var CO={},PS=[],T={{ site.data.t[page.lang].co | jsonify }};
@@ -15,11 +15,11 @@ function authors(s,p){
     s.append(p.a.slice(at,m.index));at=m.index+m[0].length;
     var c=ok&&CO[p.ids[i]],e;
     if(m[0]=='Ryu, J.')e=el('b',m[0]);
-    else if(c){e=el(c.u?'a':'span',m[0],'co');if(c.u){e.href=c.u;e.target='_blank';e.rel='noopener'}else e.tabIndex=0;e.dataset.co=p.ids[i];e.setAttribute('aria-describedby','cocard')}
+    else if(c){e=el('span',m[0],'co');e.tabIndex=0;e.setAttribute('role','button');e.dataset.co=p.ids[i];e.setAttribute('aria-describedby','cocard')}
     s.append(e||m[0])});
   s.append(p.a.slice(at))}
-// 이름에 올리거나 키보드로 옮기면 뜨는 카드 하나를 돌려 씀. 손가락 화면에서는 첫 번째 누름이 카드를 열고 카드 안 링크로 이동
-var card=el('div','','cocard'),cur,touch=matchMedia('(hover:none)').matches;card.id='cocard';card.setAttribute('role','tooltip');card.hidden=true;document.body.append(card);
+// 이름에 올리거나 키보드로 옮기면 뜨는 카드 하나를 돌려 씀. 이름을 누르면 다른 곳으로 가지 않고 카드가 고정되어 그 안의 링크를 누를 수 있음. 다시 누르거나 바깥을 누르면 닫힘
+var card=el('div','','cocard'),cur,pin=false;card.id='cocard';card.setAttribute('role','tooltip');card.hidden=true;document.body.append(card);
 function show(e){
   var id=e.dataset.co,c=CO[id],ps=PS.filter(function(p){return p.ids.indexOf(id)>=0}),ul=el('ul');
   card.replaceChildren(el('b',c.n+(c.k?' '+c.k:'')));
@@ -32,15 +32,16 @@ function show(e){
   var r=e.getBoundingClientRect(),h=card.offsetHeight,w=card.offsetWidth;
   card.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
   card.style.top=(r.bottom+8+h>innerHeight&&r.top-8-h>0?r.top-8-h:r.bottom+8)+'px'}
-function hide(){card.hidden=true;cur=null}
+function hide(){card.hidden=true;cur=null;pin=false;card.classList.remove('tap')}
 function co(e){return e.target.closest&&e.target.closest('.co')}
-if(touch){card.classList.add('tap');
-  document.addEventListener('click',function(e){var c=co(e);if(c&&c!=cur){e.preventDefault();show(c)}else if(!card.contains(e.target))hide()})}
-else{document.addEventListener('mouseover',function(e){var c=co(e);if(c)show(c)});
-  document.addEventListener('mouseout',function(e){if(co(e))hide()})}
-document.addEventListener('focusin',function(e){var c=co(e);if(c)show(c)});
-document.addEventListener('focusout',function(e){if(co(e)&&!touch)hide()});
-document.addEventListener('keydown',function(e){if(e.key=='Escape')hide()});
+document.addEventListener('click',function(e){var c=co(e);
+  if(c){if(pin&&c==cur)hide();else{show(c);pin=true;card.classList.add('tap')}}
+  else if(!card.contains(e.target))hide()});
+document.addEventListener('mouseover',function(e){var c=co(e);if(c&&!pin)show(c)});
+document.addEventListener('mouseout',function(e){if(co(e)&&!pin)hide()});
+document.addEventListener('focusin',function(e){var c=co(e);if(c&&!pin)show(c)});
+document.addEventListener('focusout',function(e){if(co(e)&&!pin)hide()});
+document.addEventListener('keydown',function(e){var c=co(e);if(e.key=='Escape')hide();else if(c&&(e.key=='Enter'||e.key==' ')){e.preventDefault();c.click()}});
 addEventListener('scroll',hide,{passive:true});
 function tab(n){return fetch('https://docs.google.com/spreadsheets/d/{{ site.sheet_id }}/gviz/tq?tqx=out:json&headers=1&sheet='+n).then(function(r){return r.text()}).then(function(s){return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).table})}
 function row(p,full){
