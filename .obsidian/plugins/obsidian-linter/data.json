@@ -1,0 +1,29 @@
+{
+  "ruleConfigs": {
+    "yaml-timestamp": {
+      "enabled": true,
+      "date-created": true,
+      "date-created-key": "date",
+      "date-created-source-of-truth": "file system",
+      "date-modified": true,
+      "date-modified-key": "updated",
+      "date-modified-source-of-truth": "user or Linter edits",
+      "format": "YYYY-MM-DD",
+      "convert-to-utc": false,
+      "update-on-file-contents-updated": "after 5 seconds"
+    }
+  },
+  "lintOnSave": true,
+  "displayChanged": false,
+  "settingsConvertedToConfigKeyValues": true,
+  "textAreaSettingsConvertedToListItemSettings": true,
+  "defaultArrayStyleMovedToCommonStyles": true,
+  "foldersToIgnore": [],
+  "filesToIgnore": [
+    {
+      "match": "^(?!_blog/)",
+      "flags": "",
+      "label": "블로그 글(_blog)만 다룸"
+    }
+  ]
+}
