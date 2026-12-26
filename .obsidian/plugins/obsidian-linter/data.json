@@ -193,7 +193,7 @@
       "inner-new-lines": false
     },
     "consecutive-blank-lines": {
-      "enabled": false
+      "enabled": true
     },
     "convert-spaces-to-tabs": {
       "enabled": false,
@@ -285,7 +285,7 @@
   },
   "lintOnSave": true,
   "recordLintOnSaveLogs": false,
-  "displayChanged": false,
+  "displayChanged": true,
   "suppressMessageWhenNoChange": false,
   "enableDiffPreviewView": true,
   "suppressLintAllFilesConfirmationModal": false,
