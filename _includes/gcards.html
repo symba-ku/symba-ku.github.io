@@ -1,0 +1,3 @@
+{%- comment %} 갤러리 카드들. 표지와 사진 장수는 drive-js.html 이 글의 source 폴더에서 읽어 채움. 10번째부터는 '더 보기'를 눌러야 보임 {% endcomment -%}
+{%- assign posts = site.gallery | sort: 'date', 'last' | reverse -%}
+{% for p in posts limit: include.limit %}<a class="gc" href="{{ p.url | relative_url }}" data-src="{{ p.source | escape }}"{% if forloop.index > 9 %} hidden{% endif %}><i class="ph"></i><b>{{ p.title }}</b><small>{{ p.date | default: site.time | date: '%Y-%m-%d' }}</small></a>{% endfor %}

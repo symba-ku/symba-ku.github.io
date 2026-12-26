@@ -6,7 +6,7 @@ function el(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.c
 function sig(n){return n.textContent.replace(/\s+/g,'')+[].map.call(n.querySelectorAll('a'),function(a){return a.getAttribute('href')}).join()+n.querySelectorAll('.co').length}
 // 공저자: 시트 coauthors 탭(ID, 약칭, Full name, 한글 이름, 소속, 홈페이지, Google Scholar, ORCID, 보이기)과 논문의 '저자 ID' 칸을 순서대로 짝지음.
 // 약칭이 같은 사람(Kim, K.)이 있어 이름이 아니라 ID 로 찾음. 사람 수와 ID 수가 다르면 그 논문은 글자만 보임
-var CO={},PS=[],T={{ site.data.t[page.lang].co | jsonify }};
+var CO={},PS=[],T={{ site.data.t.co | jsonify }};
 function authors(s,p){
   var re=/[A-Z][A-Za-z'’-]+, (?:[A-Z]\.(?: (?=[A-Z]\.))?)+/g,ms=[],m,at=0;
   while(m=re.exec(p.a))ms.push(m);

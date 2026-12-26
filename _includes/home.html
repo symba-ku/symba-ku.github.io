@@ -1,4 +1,4 @@
-{%- assign t = site.data.t[page.lang] -%}
+{%- assign t = site.data.t -%}
 {%- assign m = site.data.modules -%}
 {%- comment %} 칸을 보일지는 _data/modules.yml 에서 정함 {% endcomment -%}
 <div class="g">
@@ -46,8 +46,8 @@
     {%- for p in site.data.people %}
     <div class="pi">
       <span class="av"><img src="{{ '/assets/logo/symba-symbol-on-dark.svg' | relative_url }}" alt=""></span>
-      <div><h2>{% if page.lang == 'ko' and p.name_ko %}{{ p.name_ko }}{% else %}{{ p.name }}{% endif %}</h2>
-      <p>{% if page.lang == 'ko' and p.role_ko %}{{ p.role_ko }}{% else %}{{ p.role }}{% endif %}</p>
+      <div><h2>{{ p.name }}</h2>
+      <p>{{ p.role }}</p>
       {%- if p.url %}<p><a class="u" href="{{ p.url }}">{{ p.url | remove: 'https://' }}</a></p>{% endif %}</div>
     </div>
     {%- endfor %}
