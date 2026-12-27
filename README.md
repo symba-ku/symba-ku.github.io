@@ -26,20 +26,20 @@ All three use the same page (`_layouts/post.html`), so they look the same and ev
 To add another kind of post: one line under `collections` and one under `defaults` in `_config.yml`, a line with the same name in `_data/modules.yml` and `_data/t.yml`, a list page (`name/index.html`), and the folder `_name/`.
 
 
-Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_blog/`, templates in `_templates/`). Make a gallery or seminar note by creating it in `_gallery/` or `_seminars/` (right-click the folder → New note). The site's code folders look empty in Obsidian (it does not list HTML or YAML files); the snippet `.obsidian/snippets/blog-only.css` hides them, turn it on once per computer in Settings → Appearance → CSS snippets. Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%`, `$inline$` math. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, `#tags` written inside the text.
+Writing in Obsidian: open this repository as a vault (settings are in `.obsidian/app.json`, not committed: standard Markdown links, attachments saved to `assets/blog/`, new notes in `_blog/`, templates in `_templates/`). Make a gallery or seminar note by creating it in `_gallery/` or `_seminars/` (right-click the folder → New note). The site's code folders look empty in Obsidian (it does not list HTML or YAML files); the snippet `.obsidian/snippets/blog-only.css` hides them, turn it on once per computer in Settings → Appearance → CSS snippets. Paste an image and it just works; a line holding only a YouTube URL becomes a video. Also handled on post pages: `![[image.png|width]]` (looked up in `assets/blog/`), `[[other post|label]]` (by file name or title), `> [!note]` callouts, `==highlight==`, `%%comments%%` (hidden on the page only: they stay in the page source and in this public repository), `$$math$$`. Not handled: note embeds (`![[note]]`), Mermaid, Dataview, `#tags` written inside the text.
 Large photos: upload to Google Drive, share the file (or its folder) as "anyone with the link", and write `![caption](the share link)` or put the share link alone on a line. The post page turns it into the picture (`![caption|480](link)` sets the width). A share link alone on a line also works for a video in Drive (it becomes a player) and for a PDF or slides (the first page is shown and links to the file).
 Small pictures can simply be pasted in Obsidian: they are saved to `assets/blog/` and committed with the post.
 
-One Markdown file is one post. Name the file anything: the name becomes the address (`my note.md` → `/blog/my-note/`), so renaming a file changes its address. An old-style name like `2026-12-25-some-title.md` still works (date read from the name, address `/blog/some-title/`).
+One Markdown file is one post. Name the file anything: the name becomes the address (`my note.md` → `/blog/my-note/`), so renaming a file changes its address. An old-style name like `2026-12-25-some-title.md` still works (address `/blog/some-title/`); the date still comes from the `date` property, not from the name.
 Start the file with properties between two `---` lines, then write the text. In Obsidian, insert the template `post` (`_templates/post.md`); the two plugins below add the dates.
 
 - `title`: the title. Left empty, the file name is used.
-- `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out, the day of the last site build is used. **Never leave `date:` empty or put anything but a date in it: one such post stops the whole site build.**
-- `updated`: the day it was last edited. Shown next to the date when the two differ.
+- `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out or left empty, the post is dated `2000-01-01` and sinks to the bottom of the list, so it is easy to spot. **Never put anything but a date in it: one such post stops the whole site build.**
+- `updated`: the day it was last edited. Shown under the date when it is later than the date.
 - `tags`: a list, shown under the title as chips. There are no tag pages.
 - Seminar details (`time`, `place`, `speaker`, …) `thumbnail` (seminars, blog) and `source` (gallery): see above. Templates: `_templates/gallery.md`, `_templates/seminar.md`.
 - `description`: one line for search engines and link previews. In the seminar list it is the text on the card (the list shows the thumbnail and this line, not the text of the post).
-- `published`: `false` keeps the post off the site. The file can still be read in this public repository.
+- `published`: `false` keeps the post off the site (left empty, it counts as `true`). The file can still be read in this public repository.
 - `lang: en` for a post in English (the default is `ko`). Not in the template; add it when needed.
 
 Dates filled in automatically (optional): two Obsidian community plugins, Linter and Templater. Both are committed with their settings in `.obsidian/plugins/` (unmodified releases: [Linter](https://github.com/platers/obsidian-linter) 1.35.0, needs Obsidian 1.14.4 or newer, and [Templater](https://github.com/SilentVoid13/Templater) 2.27.0), so a pull installs them. On each computer turn the two plugins on once (Settings → Community plugins), and turn on one switch that is kept per computer: Templater → Trigger Templater on new file creation. The rest of `.obsidian/` is not committed. For reference, the committed settings are:
@@ -54,12 +54,12 @@ On github.com: open the folder (`_blog`, `_gallery`, `_seminars`), Add file → 
 
 ## Editing the site
 
-- Show or hide a module (lion, research, publications, news, seminars, gallery, people, join): `_data/modules.yml`
+- Show or hide a module (lion, research, publications, people, news, seminars, blog, gallery, join): `_data/modules.yml`
 - Text (en, ko): `_data/t.yml`
 - Publications: `_data/publications.yml`, people: `_data/people.yml`
 - Sheet id, API key: `_config.yml`.
   The key only works for the Drive API from this site's address, so gallery photos do not load on localhost (the cards and the text do).
-- Pages: `index.html` (home), `publications/`, `seminars/`, `gallery/`, `blog/` (each an `index.html`). Frame around every page: `_layouts/default.html`. A post of any kind: `_layouts/post.html`. Lists: `_includes/feed.html` (blog and seminar pages: one card per post with a preview of the text), `_includes/list.html` (seminars on the home page), `_includes/gcards.html`, `_includes/pubs.html`
+- Pages: `index.html` (home), `publications/`, `seminars/`, `gallery/`, `blog/` (each an `index.html`), `404.html` (shown for an address that does not exist). Frame around every page: `_layouts/default.html`. A post of any kind: `_layouts/post.html`. Lists: `_includes/feed.html` (blog and seminar pages: one card per post; a blog card previews the text, a seminar card shows the thumbnail and `description`), `_includes/list.html` (seminars on the home page), `_includes/gcards.html`, `_includes/pubs.html`
 - All scripts (menu, lion, news tab, photo folders, publications from the sheet, Obsidian syntax in posts): `assets/site.js`
 - Styles: `assets/style.css`. Light and dark colours are the variables at the top.
 - Seasonal lions: `assets/lions/lion-MM.svg` (preview with `?m=7`)

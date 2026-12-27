@@ -8,8 +8,6 @@ published: true
 date: 2026-12-26
 updated: 2026-12-27
 ---
-# Opening Symbiotic AI Lab
-
 ==_AI is not merely a tool. It is a partner we live with._==
 
 The Symbiotic AI Lab opens in March 2027 at the Department of Computer Science and Engineering, Konkuk University, led by Prof. Jeongwoo Ryu.

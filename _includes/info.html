@@ -1,12 +1,12 @@
 {%- comment %} 세미나 정보 줄: 노트의 properties 가운데 채운 것만 나옴 (time, place, speaker + affiliation, paper + paper_link). p 는 글.
-  time 을 따옴표 없이 16:00 으로 적으면 YAML 이 960(분)이라는 숫자로 읽으므로 다시 16:00 으로 바꿈 {% endcomment -%}
+  time 을 따옴표 없이 16:00 으로 적으면 YAML 이 960.0(분)이라는 숫자로 읽으므로 다시 16:00 으로 바꿈 (00:30 은 30.0 → 0:30). 16 처럼 그냥 적은 숫자는 그대로 둠 {% endcomment -%}
 {%- assign p = include.p -%}
 {%- assign t = site.data.t -%}
 {%- assign time = p.time | append: '' -%}
 {%- assign n = p.time | plus: 0 | round -%}
 {%- assign ns = n | append: '' -%}
 {%- assign whole = time | split: '.' | first -%}
-{%- if whole == ns and n >= 60 -%}
+{%- if whole == ns and time != ns -%}
   {%- assign h = n | divided_by: 60 -%}
   {%- assign m = n | modulo: 60 | prepend: '0' | slice: -2, 2 -%}
   {%- assign time = h | append: ':' | append: m -%}

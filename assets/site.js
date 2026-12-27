@@ -55,10 +55,15 @@ window.symba = (function () {
       { passive: true },
     );
     // 메뉴 줄을 옆으로 밀어 둔 자리를 기억해, 다른 페이지로 가도 그 자리에서 시작함 (탭을 닫으면 잊음). 화면에 그리기 전에 맞추므로 튀지 않음
-    l.scrollLeft = +sessionStorage.getItem('nav') || 0;
+    // 저장 공간을 막아 둔 브라우저에서는 기억만 건너뜀
+    try {
+      l.scrollLeft = +sessionStorage.getItem('nav') || 0;
+    } catch (e) {}
     // 메뉴 줄이 넘칠 때, 더 있는 쪽 끝만 흐리게 (--l, --r 을 style.css 가 씀)
     function fade() {
-      sessionStorage.setItem('nav', l.scrollLeft);
+      try {
+        sessionStorage.setItem('nav', l.scrollLeft);
+      } catch (e) {}
       l.style.setProperty('--l', l.scrollLeft > 2 ? '72px' : '0px');
       l.style.setProperty('--r', l.scrollLeft + l.clientWidth < l.scrollWidth - 2 ? '72px' : '0px');
     }
@@ -155,7 +160,7 @@ window.symba = (function () {
           rows.forEach((i) => {
             const li = el('li');
             const d = el('div');
-            const a = el('a', i.t);
+            const a = el(/^https:\/\//.test(i.u) ? 'a' : 'span', i.t); // 링크가 없는 줄은 글자만 (올려도 밑줄이 생기지 않게)
             link(a, i.u);
             d.append(a);
             li.append(el('span', i.d, 'venue'), d);
@@ -212,6 +217,7 @@ window.symba = (function () {
       i.width = f.w;
       i.height = f.h;
     }
+    i.onerror = () => (i.style.visibility = 'hidden'); // 못 받으면 깨진 그림 표시 대신 빈 자리
     i.src = thumb(f.id, 800);
     return i;
   }
@@ -259,9 +265,10 @@ window.symba = (function () {
       pics = imgs;
       imgs.forEach((f, n) => {
         const a = el('a');
-        a.href = '#';
+        a.href = thumb(f.id, 2000);
         a.setAttribute('aria-label', grid.dataset.title + ' ' + (n + 1) + ' / ' + imgs.length);
         a.onclick = (e) => {
+          if (!window.PhotoSwipe) return; // 도구를 못 받았으면 큰 사진 주소로 그냥 감
           e.preventDefault();
           zoom(n);
         };
@@ -340,7 +347,9 @@ window.symba = (function () {
       const h = card.offsetHeight;
       const w = card.offsetWidth;
       card.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
-      card.style.top = (r.bottom + 8 + h > innerHeight && r.top - 8 - h > 0 ? r.top - 8 - h : r.bottom + 8) + 'px';
+      // 아래에 자리가 없으면 위로, 위에도 없으면 화면 안에 들어오는 데까지 올림 (화면보다 긴 카드는 style.css 의 max-height 안에서 스크롤)
+      const below = r.bottom + 8;
+      card.style.top = Math.max(8, below + h <= innerHeight ? below : r.top - 8 - h > 0 ? r.top - 8 - h : innerHeight - h - 8) + 'px';
     }
     function hide() {
       card.hidden = true;
@@ -376,10 +385,15 @@ window.symba = (function () {
     });
     document.addEventListener('keydown', (e) => {
       const c = co(e);
-      if (e.key == 'Escape') hide();
-      else if (c && (e.key == 'Enter' || e.key == ' ')) {
+      if (e.key == 'Escape') {
+        // 카드 안에 있던 포커스는 이름으로 돌려놓고 닫음
+        if (cur && card.contains(document.activeElement)) cur.focus();
+        hide();
+      } else if (c && (e.key == 'Enter' || e.key == ' ')) {
         e.preventDefault();
         c.click();
+        const a = pin && card.querySelector('a'); // 키보드로 고정하면 카드 안의 링크로 옮겨 감
+        if (a) a.focus();
       }
     });
     addEventListener('scroll', hide, { passive: true });
@@ -471,37 +485,12 @@ window.symba = (function () {
           }
           if (sig(f) == sig(box)) return;
           box.replaceChildren(...f.childNodes);
-          box.dispatchEvent(new Event('pubs', { bubbles: true }));
         });
       })
       .catch(() => {});
   }
-  // 논문 페이지의 무한 스크롤: 연도 묶음을 처음 2개만 보여 주고, 끝(#pe)에 닿을 때마다 다음 연도를 엶
-  function years() {
-    const end = document.getElementById('pe');
-    if (!end || !window.IntersectionObserver) return;
-    let rest = [];
-    const io = new IntersectionObserver(
-      (e) => {
-        if (!e[0].isIntersecting || !rest.length) return;
-        rest.shift().hidden = false;
-        io.unobserve(end);
-        if (rest.length) io.observe(end);
-      },
-      { rootMargin: '200px' },
-    );
-    function init() {
-      rest = [].slice.call(document.querySelectorAll('.yr'), 2);
-      rest.forEach((y) => (y.hidden = true));
-      io.unobserve(end);
-      if (rest.length) io.observe(end);
-    }
-    init();
-    document.addEventListener('pubs', init); // 시트에서 목록을 다시 그리면 처음부터
-  }
-
   // ── 글 본문: Obsidian 문법 ────────────────────────────────────────────
-  // kramdown 이 모르는 것을 여기서 바꿈: ![[사진.png|폭]], [[다른 글|표시]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…), Drive 공유 링크, 유튜브 주소
+  // kramdown 이 모르는 것을 여기서 바꿈: ![[사진.png|폭]], [[다른 글|표시]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…), Drive 공유 링크, 유튜브 주소, $$수식$$
   // posts = {노트 이름 또는 제목: 주소}, files = {그림 파일 이름: 주소} (_layouts/post.html 이 넣어 줌)
   const post = (posts, files) => {
     document.querySelectorAll('.md').forEach((md) => obsidian(md, posts, files));
@@ -530,6 +519,39 @@ window.symba = (function () {
     });
   }
   function obsidian(md, posts, files) {
+    // 코드 밖의 글자 조각들
+    const textNodes = () => {
+      const walker = document.createTreeWalker(md, NodeFilter.SHOW_TEXT);
+      const out = [];
+      let n;
+      while ((n = walker.nextNode())) if (!n.parentElement.closest('code,pre')) out.push(n);
+      return out;
+    };
+    // %%메모%% 는 맨 먼저 통째로 지움: 안에 굵게·링크가 있거나 문단을 넘어가도. 닫는 %% 가 없으면 Obsidian 처럼 글 끝까지 메모로 봄
+    for (;;) {
+      let a, ai, b, bi;
+      for (const n of textNodes()) {
+        let i = n.textContent.indexOf('%%');
+        if (i < 0) continue;
+        if (!a) {
+          a = n;
+          ai = i;
+          i = n.textContent.indexOf('%%', i + 2);
+          if (i < 0) continue;
+        }
+        b = n;
+        bi = i + 2;
+        break;
+      }
+      if (!a) break;
+      const r = document.createRange();
+      r.setStart(a, ai);
+      if (b) r.setEnd(b, bi);
+      else r.setEndAfter(md.lastChild);
+      r.deleteContents();
+      md.querySelectorAll('p').forEach((p) => !p.textContent.trim() && !p.children.length && p.remove()); // 메모뿐이던 문단
+      if (!b) break;
+    }
     // Obsidian 기본 설정은 사진을 폴더 없이 파일 이름만으로 적음. 사이트의 그림 파일을 이름으로 찾아 줌
     function byName(s) {
       try {
@@ -574,19 +596,14 @@ window.symba = (function () {
       p.normalize();
       t.replaceWith(p);
     });
-    // 글자 속 문법: %%메모%%, ![[사진|폭]], [[글|표시]], ==강조==, ![설명|폭](주소). 코드 안은 건드리지 않음
+    // 글자 속 문법: ![[사진|폭]], [[글|표시]], ==강조==, ![설명|폭](주소). 코드 안은 건드리지 않음
+    // ==강조== 는 == 바로 안쪽이 빈칸이 아닐 때만 (a == b 같은 비교식은 그대로 둠)
     const re =
-      /%%[\s\S]*?%%|!\[\[([^\]|]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|(\d+))?\]\]|\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|==([^=\n]+)==|!\[([^\]|]*)\|(\d+)\]\(([^)\s]+)\)/gi;
-    const textNodes = () => {
-      const walker = document.createTreeWalker(md, NodeFilter.SHOW_TEXT);
-      const out = [];
-      let n;
-      while ((n = walker.nextNode())) if (!n.parentElement.closest('code,pre')) out.push(n);
-      return out;
-    };
+      /!\[\[([^\]|]+\.(?:png|jpe?g|gif|webp|svg|avif))(?:\|(\d+))?\]\]|\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|==(\S(?:[^=\n]*\S)?)==|!\[([^\]|]*)\|(\d+)\]\(([^)\s]+)\)/gi;
     // ==_기울임_== 처럼 강조 안에 다른 꾸밈이 있으면 여는 ==와 닫는 ==가 서로 다른 글자 조각에 놓임: 그 사이를 통째로 감쌈
     textNodes().forEach((a) => {
       if (a.textContent.split('==').length % 2) return; // ==가 홀수 개일 때만 짝 없는 여는 표시가 있음
+      if (/\s/.test(a.textContent[a.textContent.lastIndexOf('==') + 2] || '')) return; // 뒤가 빈칸이면 비교식
       let b = a.nextSibling;
       while (b && !(b.nodeType == 3 && b.textContent.includes('=='))) b = b.nextSibling;
       if (!b) return;
@@ -673,17 +690,10 @@ window.symba = (function () {
           })
           .catch(() => {});
     });
-    // 수식: 글에 $$ … $$ 로 쓰면 kramdown 이 \( \) · \[ \] 로 바꾸고 MathJax 가 그림. Obsidian 처럼 $ 하나로 감싼 글줄 수식도 받음
+    // 수식: 글에 $$ … $$ 로 쓰면 kramdown 이 \( \) · \[ \] 로 바꾸고 MathJax 가 그림. $ 하나는 수식으로 보지 않음 ($5 같은 금액 표기가 깨지므로)
     // 수식 표시가 하나도 없는 글에서는 MathJax 를 불러오지 않음
-    if (!window.MathJax && /\$|\\[(\[]/.test(md.textContent)) {
-      window.MathJax = {
-        tex: {
-          inlineMath: [
-            ['$', '$'],
-            ['\\(', '\\)'],
-          ],
-        },
-      };
+    if (!window.MathJax && /\\[(\[]/.test(md.textContent)) {
+      window.MathJax = {}; // 목록에서 글마다 다시 불러오지 않게 자리만 잡아 둠
       const js = el('script');
       js.async = true;
       js.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js';
@@ -691,16 +701,20 @@ window.symba = (function () {
     }
   }
 
-  // 펼친 글 목록(_includes/feed.html): 미리 보기 높이를 넘는 글만 끝을 흐리고 Read more 를 보임. 사진이 늦게 뜨면 높이가 바뀌므로 다 뜬 뒤 한 번 더 잼
+  // 펼친 글 목록(_includes/feed.html): 미리 보기 높이를 넘는 글만 끝을 흐리고 Read more 를 보임. 사진이 늦게 뜨거나 창 폭이 바뀌면 높이가 달라지므로 그때 다시 잼
   function feed() {
     const cut = () =>
       document.querySelectorAll('.clip').forEach((c) => {
         const over = c.scrollHeight > c.clientHeight + 4;
         c.classList.toggle('cut', over);
         c.nextElementSibling.hidden = !over;
+        // 잘려서 안 보이는 링크·영상에는 키보드 포커스가 들어가지 않게
+        const end = c.getBoundingClientRect().top + c.clientHeight - 8;
+        c.querySelectorAll('a[href],iframe').forEach((e) => (e.tabIndex = e.getBoundingClientRect().top > end ? -1 : 0));
       });
     cut();
     addEventListener('load', cut);
+    addEventListener('resize', cut);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -709,7 +723,6 @@ window.symba = (function () {
     news();
     gallery();
     pubs();
-    years();
   });
   return { nav, lion, post };
 })();

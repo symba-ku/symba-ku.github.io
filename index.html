@@ -62,7 +62,7 @@ layout: default
     <p class="cap">{{ t.news }}</p>
     <ul class="pubs" data-sheet="news"></ul>
     {%- comment %} 소식의 Drive·유튜브 링크를 이 페이지 안에서 여는 창 {% endcomment %}
-    <dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>
+    <dialog id="dv" onclick="if(event.target===this)this.close()"><form method="dialog"><button class="x" aria-label="Close">×</button></form><iframe title="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>
   </section>
   {%- endif %}
   {%- if sem %}

@@ -10,14 +10,15 @@ collections:
   blog: {output: true, permalink: "/blog/:title/"}
   gallery: {output: true, permalink: "/gallery/:title/"}
   seminars: {output: true, permalink: "/seminars/:title/"}
-# 글의 기본값. 영어로 쓴 글은 글 머리에 lang: en
+# 글의 기본값. 영어로 쓴 글은 글 머리에 lang: en. published 를 빈칸으로 두면 true 로 봄 (빈칸이면 목록에는 뜨는데 글 페이지가 안 만들어져서)
+# date 가 없거나 빈칸이면 2000-01-01 로 봄 (빈칸 date 하나가 사이트 전체 빌드를 멈추지 않게. 목록 맨 아래에 그 날짜로 떠서 눈에 띔)
 defaults:
   - scope: {type: blog}
-    values: {layout: post, lang: ko}
+    values: {layout: post, lang: ko, published: true, date: "2000-01-01"}
   - scope: {type: gallery}
-    values: {layout: post, lang: ko}
+    values: {layout: post, lang: ko, published: true, date: "2000-01-01"}
   - scope: {type: seminars}
-    values: {layout: post, lang: ko}
+    values: {layout: post, lang: ko, published: true, date: "2000-01-01"}
 
 # 소식과 논문은 Google 시트에서, 갤러리 사진은 글의 source 에 적은 Drive 폴더에서 읽습니다. 모두 "링크가 있는 모든 사용자" 공개여야 합니다.
 sheet_id: 1HV8oUBjwAgKT9Pvc-DYEjkEOfRQlKwYnQxKKTOdOu8s  # 시트 주소의 /d/ 뒤 문자열. 탭 이름은 news, publications, coauthors
