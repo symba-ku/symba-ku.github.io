@@ -4,7 +4,7 @@ date: 2026-12-30
 speaker: Jeongwoo
 tags:
   - alignment
-source: https://drive.google.com/open?id=1Ho_y30dbATNpRbxz2J2-2-PC9VAXWKnw&usp=drive_fs
+thumbnail: https://drive.google.com/open?id=1Ho_y30dbATNpRbxz2J2-2-PC9VAXWKnw&usp=drive_fs
 description:
 published: true
 updated: 2026-12-27
