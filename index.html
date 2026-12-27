@@ -1,5 +1,91 @@
 ---
 layout: default
-lang: en
 ---
-{% include home.html %}
+{%- comment %} 홈. 칸(타일) 하나가 한 덩어리이고, 보일지는 _data/modules.yml 에서 정함. 문구는 _data/t.yml {% endcomment -%}
+{%- assign t = site.data.t -%}
+{%- assign m = site.data.modules -%}
+<div class="g">
+  <section class="t ink {% if m.lion %}s7{% else %}s12{% endif %} hero">
+    <p class="cap">{{ t.cap }}</p>
+    <div><h1>{{ t.tagline }}</h1><p class="lead">{{ t.lead }}</p></div>
+  </section>
+
+  {%- if m.lion %}
+  <div class="t s5 lion">
+    {%- comment %} 달마다 계절 사자로 바뀜 (symba.lion). 스크립트가 없으면 기본 심벌 {% endcomment %}
+    <img id="lion" src="{{ '/assets/logo/symba-symbol-tight.svg' | relative_url }}" alt="">
+    <script>symba.lion()</script>
+    {%- comment %} symbiotic ai → symba 로 접히는 애니메이션 (style.css 의 .why). 누르면 멈춤/재생 {% endcomment %}
+    <button class="why" aria-label="symbiotic AI → symba" onclick="this.classList.toggle('paused')">
+      <span class="tx" aria-hidden="true"><i>symb</i><i class="x">iotic </i><i class="a">a</i><i class="x">i</i></span>
+      <span class="lg"><img src="{{ '/assets/logo/symba-wordmark.svg' | relative_url }}" alt=""></span>
+    </button>
+  </div>
+  {%- endif %}
+
+  {%- if m.research %}
+  {%- for r in t.research %}
+  <section class="t wht s4"{% if forloop.first %} id="research"{% endif %}>
+    <p class="cap">{{ t.research_cap }} 0{{ forloop.index }}</p>
+    <h2>{{ r.title }}</h2>
+    <p>{{ r.text }}</p>
+  </section>
+  {%- endfor %}
+  {%- endif %}
+
+  {%- if m.publications %}
+  <section class="t {% if m.people %}s7{% else %}s12{% endif %}" id="publications">
+    <p class="cap">{{ t.recent }}</p>
+    {% include pubs.html limit=4 %}
+    <a class="btn" href="{{ '/publications/' | relative_url }}">{{ t.all }} →</a>
+  </section>
+  {%- endif %}
+
+  {%- if m.people %}
+  <section class="t wht {% if m.publications %}s5{% else %}s12{% endif %}" id="people">
+    <p class="cap">{{ t.people }}</p>
+    {%- for p in site.data.people %}
+    <div class="pi">
+      <span class="av"><img src="{{ '/assets/logo/symba-symbol-on-dark.svg' | relative_url }}" alt=""></span>
+      <div><h2>{{ p.name }}</h2>
+      <p>{{ p.role }}</p>
+      {%- if p.url %}<p><a class="u" href="{{ p.url }}">{{ p.url | remove: 'https://' }}</a></p>{% endif %}</div>
+    </div>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  {%- comment %} 소식은 Google 시트에서 읽어 채움 (assets/site.js 의 news). 세미나와 갤러리는 저장소의 글(_seminars, _gallery)에서 만들고, 글이 하나도 없으면 칸을 그리지 않음 {% endcomment %}
+  {%- assign sem = false -%}{%- if m.seminars and site.seminars.size > 0 %}{% assign sem = true %}{% endif -%}
+  {%- if m.news %}
+  <section class="t wht {% if sem %}s6{% else %}s12{% endif %}" id="news">
+    <p class="cap">{{ t.news }}</p>
+    <ul class="pubs" data-sheet="news"></ul>
+    {%- comment %} 소식의 Drive·유튜브 링크를 이 페이지 안에서 여는 창 {% endcomment %}
+    <dialog id="dv" onclick="if(event.target===this)this.close()"><iframe title="preview" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></dialog>
+  </section>
+  {%- endif %}
+  {%- if sem %}
+  <section class="t wht {% if m.news %}s6{% else %}s12{% endif %}" id="seminars">
+    <p class="cap">{{ t.seminars }}</p>
+    {% include list.html kind='seminars' limit=4 %}
+    <a class="btn" href="{{ '/seminars/' | relative_url }}">{{ t.sem_all }} →</a>
+  </section>
+  {%- endif %}
+  {%- if m.gallery and site.gallery.size > 0 %}
+  <section class="t s12" id="gallery">
+    <p class="cap">{{ t.gallery }}</p>
+    <div class="gal h3">{% include gcards.html limit=3 %}</div>
+    <a class="btn" href="{{ '/gallery/' | relative_url }}">{{ t.gal_all }} →</a>
+  </section>
+  {%- endif %}
+
+  {%- if m.join %}
+  <section class="t grn s12" id="join">
+    <p class="cap">{{ t.join_cap }}</p>
+    <p class="big">{{ t.join }}</p>
+    <p>{{ t.join_how }}</p>
+    {%- if site.email %}<a class="btn" href="mailto:{{ site.email }}">{{ t.join_btn }} →</a>{% endif %}
+  </section>
+  {%- endif %}
+</div>

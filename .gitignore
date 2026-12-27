@@ -1,4 +1,5 @@
 _site/
+.DS_Store
 # Obsidian 설정은 올리지 않음. 글 날짜를 채우는 두 플러그인(프로그램과 설정)과 사이트 코드 폴더를 가리는 스니펫만 올림
 .obsidian/*
 !.obsidian/plugins/

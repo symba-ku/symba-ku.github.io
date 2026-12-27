@@ -1,9 +1,8 @@
-# 화면 문구 (영어 한 가지)
-home: /
+# 화면 문구 (영어 한 가지). publications · seminars · gallery · blog 는 메뉴와 글의 뒤로 가기에 쓰는 이름이고, 주소(/publications/ …)와 같은 낱말
 home_label: Home
 co: {n: "N papers together", more: "and N more"}
-nav: [Research, Publications, People, Join]
-pubs: /publications/
+research_cap: Research
+publications: Publications
 recent: Recent publications
 all: All publications
 equal: "* Equal contribution"
@@ -12,10 +11,15 @@ news: News
 seminars: Seminars
 gallery: Gallery
 blog: Blog
-blog_url: /blog/
+published: Published
+date: Date
 updated: Updated
-gal: /gallery/
-sem: /seminars/
+speaker: Speaker
+time: Time
+place: Place
+paper: Paper
+tags: Tags
+read_more: Read more
 sem_all: All seminars
 sem_open: Open the material
 gal_all: All posts

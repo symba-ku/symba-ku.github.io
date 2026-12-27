@@ -1,0 +1,2 @@
+{%- comment %} 글 본문(html). Obsidian 이 적는 assets/… 사진 경로를 /assets/… 로 고침 {% endcomment -%}
+{{ include.html | replace: 'src="../assets/', 'src="/assets/' | replace: 'src="assets/', 'src="/assets/' }}

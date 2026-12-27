@@ -5,7 +5,7 @@ GitHub Pages builds this with Jekyll. Edit and push to `main`.
 ## Posting content (no commit needed)
 
 News and publications are read from a Google Sheet each time a page opens. The sheet is shared as "anyone with the link".
-Seminars, gallery posts and blog posts are notes in this repository: see the next section. The `seminars` and `gallery` tabs of the sheet are no longer read.
+Seminars, gallery posts and blog posts are notes in this repository: see the next section. The sheet has no tabs for them.
 
 - **Publications**: read from the `publications` tab of the sheet. That tab is a formula mirroring the public columns of a private sheet; edit the private sheet, never the tab. A row shows once "확인" and "랩 홈페이지" are ticked. `_data/publications.yml` is only the fallback shown when the sheet cannot be read.
 - **Coauthors**: the `coauthors` tab (also a mirror of the private sheet) lists one person per row: ID, short name, full name, Korean name, affiliation, homepage, Google Scholar, ORCID, show. Each paper's "저자 ID" cell lists those IDs in author order (`me` for the lab's own author, `*` after an ID for equal contribution; the author line itself is generated from these IDs by a formula in the private sheet), which is how two people with the same short name are told apart. Names then link to the first of homepage / Scholar / ORCID and show a card with the papers written together. If the number of IDs differs from the number of authors, that paper's names stay plain text.
@@ -20,7 +20,7 @@ Every post is one Markdown note, and the folder decides what it is:
 
 - `_blog/` → `/blog/note-name/`
 - `_gallery/` → `/gallery/note-name/`. Photos stay in Google Drive: make a folder for the post (anywhere shared as "anyone with the link", e.g. inside the gallery folder), put the photos in it, and paste the folder's link into the `source` property. Photos are shown in file-name order and the first one is the cover. Up to 100 photos per folder. A Drive folder without a note is not shown.
-- `_seminars/` → `/seminars/note-name/`. `speaker` is shown under the title. `source` is the link to the material: a YouTube link becomes a player, a Drive or Docs link shows the first page and a button, any other link a button. Set `date` to the day of the seminar (the plugin below fills in the day the note was made; change it).
+- `_seminars/` → `/seminars/note-name/`. The template has `time`, `place`, `speaker`, `affiliation`, `paper` and `paper_link`: fill in what applies and leave the rest empty, only the filled ones are shown (`paper_link` turns the paper title into a link). `source` is the link to the material: a YouTube link becomes a player, a Drive or Docs link shows the first page and a button, any other link a button. Set `date` to the day of the seminar (the plugin below fills in the day the note was made; change it).
 
 All three use the same page (`_layouts/post.html`), so they look the same and everything below (properties, pictures, math, callouts) works in all of them. `source` works in any post: a Drive folder link adds a photo grid under the text, any other link adds the material box.
 To add another kind of post: one line under `collections` and one under `defaults` in `_config.yml`, a line with the same name in `_data/modules.yml` and `_data/t.yml`, a list page (`name/index.html`), and the folder `_name/`.
@@ -37,7 +37,7 @@ Start the file with properties between two `---` lines, then write the text. In 
 - `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out, the day of the last site build is used. **Never leave `date:` empty or put anything but a date in it: one such post stops the whole site build.**
 - `updated`: the day it was last edited. Shown next to the date when the two differ.
 - `tags`: a list, shown under the title as chips. There are no tag pages.
-- `speaker` (seminars) and `source` (gallery, seminars): see above. Templates: `_templates/gallery.md`, `_templates/seminar.md`.
+- Seminar details (`time`, `place`, `speaker`, …) and `source` (gallery, seminars): see above. Templates: `_templates/gallery.md`, `_templates/seminar.md`.
 - `description`: one line for search engines and link previews.
 - `published`: `false` keeps the post off the site. The file can still be read in this public repository.
 - `lang: en` for a post in English (the default is `ko`). Not in the template; add it when needed.
@@ -59,7 +59,7 @@ On github.com: open the folder (`_blog`, `_gallery`, `_seminars`), Add file → 
 - Publications: `_data/publications.yml`, people: `_data/people.yml`
 - Sheet id, API key: `_config.yml`.
   The key only works for the Drive API from this site's address, so gallery photos do not load on localhost (the cards and the text do).
-- Home modules: `_includes/home.html`, `_includes/drive.html`. Sub-pages: `_includes/publications.html`, `_includes/gallery.html`, `_includes/seminars.html`, `_includes/blog.html`. Lists: `_includes/list.html`, `_includes/gcards.html`
-- Script that reads the news tab and the photo folders: `_includes/drive-js.html`
+- Pages: `index.html` (home), `publications/`, `seminars/`, `gallery/`, `blog/` (each an `index.html`). Frame around every page: `_layouts/default.html`. A post of any kind: `_layouts/post.html`. Lists: `_includes/feed.html` (blog and seminar pages: one card per post with a preview of the text), `_includes/list.html` (seminars on the home page), `_includes/gcards.html`, `_includes/pubs.html`
+- All scripts (menu, lion, news tab, photo folders, publications from the sheet, Obsidian syntax in posts): `assets/site.js`
 - Styles: `assets/style.css`. Light and dark colours are the variables at the top.
 - Seasonal lions: `assets/lions/lion-MM.svg` (preview with `?m=7`)
