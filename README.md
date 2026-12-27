@@ -61,5 +61,6 @@ On github.com: open the folder (`_blog`, `_gallery`, `_seminars`), Add file → 
   The key only works for the Drive API from this site's address, so gallery photos do not load on localhost (the cards and the text do).
 - Pages: `index.html` (home), `publications/`, `seminars/`, `gallery/`, `blog/` (each an `index.html`), `404.html` (shown for an address that does not exist). Frame around every page: `_layouts/default.html`. A post of any kind: `_layouts/post.html`. Lists: `_includes/feed.html` (blog and seminar pages: one card per post; a blog card previews the text, a seminar card shows the thumbnail and `description`), `_includes/list.html` (seminars on the home page), `_includes/gcards.html`, `_includes/pubs.html`
 - All scripts (menu, lion, news tab, photo folders, publications from the sheet, Obsidian syntax in posts): `assets/site.js`
+- After changing the Obsidian syntax code in `assets/site.js`, open `_test/obsidian.html` in a browser: it shows PASS, or FAIL with what broke (memos, highlights, dollar signs, links, images, callouts, videos). The folder is not published.
 - Styles: `assets/style.css`. Light and dark colours are the variables at the top.
 - Seasonal lions: `assets/lions/lion-MM.svg` (preview with `?m=7`)

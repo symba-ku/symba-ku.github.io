@@ -3,6 +3,7 @@
 .nav-folder:has(> .nav-folder-title[data-path="_includes"]),
 .nav-folder:has(> .nav-folder-title[data-path="_layouts"]),
 .nav-folder:has(> .nav-folder-title[data-path="_site"]),
+.nav-folder:has(> .nav-folder-title[data-path="_test"]),
 .nav-folder:has(> .nav-folder-title[data-path="blog"]),
 .nav-folder:has(> .nav-folder-title[data-path="gallery"]),
 .nav-folder:has(> .nav-folder-title[data-path="publications"]),
