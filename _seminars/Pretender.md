@@ -1,5 +1,5 @@
 ---
-title: 영상이 들어간 세미나 게시물 예시
+title: Pretender - Official Hige Dandism
 date: 2026-12-02
 speaker: Jeongwoo
 tags:
@@ -67,6 +67,9 @@ updated: 2026-12-27
 その髪に触れただけで  
 痛いや いやでも  
 甘いな いやいや
+
+https://youtu.be/h8rZAMiRTTo?si=trE4-1Me88kpugcC
+
 グッバイ  
 それじゃ僕にとって君は何？  
 答えは分からない  
