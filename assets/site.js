@@ -263,10 +263,25 @@ window.symba = (function () {
         padding: { top: 56, bottom: 32, left: 16, right: 16 },
         dataSource: pics.map((f) => ({ src: thumb(f.id, 2000), msrc: thumb(f.id, 800), width: f.w || 1600, height: f.h || 1200, alt: '' })),
       }).init();
+    // 벽돌 쌓기: 칸 수(style.css 의 --cols)만큼 칸을 만들고, 사진을 차례로 그때 가장 짧은 칸에 넣음. 창 폭이 바뀌어 칸 수가 달라지면 다시 쌓음
+    let links = [];
+    let n = 0;
+    const count = () => +getComputedStyle(grid).getPropertyValue('--cols') || 2;
+    function lay() {
+      n = count();
+      const cols = Array.from({ length: n }, () => el('div'));
+      const h = cols.map(() => 0);
+      links.forEach((a, i) => {
+        const k = h.indexOf(Math.min(...h));
+        cols[k].append(a);
+        h[k] += (pics[i].h || 3) / (pics[i].w || 4); // 크기를 모르는 사진은 4:3 으로 침
+      });
+      grid.replaceChildren(...cols);
+    }
+    addEventListener('resize', () => count() != n && lay());
     photos(id, (imgs) => {
-      grid.textContent = '';
       pics = imgs;
-      imgs.forEach((f, n) => {
+      links = imgs.map((f, n) => {
         const a = el('a');
         a.href = thumb(f.id, 2000);
         a.setAttribute('aria-label', grid.dataset.title + ' ' + (n + 1) + ' / ' + imgs.length);
@@ -276,8 +291,9 @@ window.symba = (function () {
           zoom(n);
         };
         a.append(pic(f));
-        grid.append(a);
+        return a;
       });
+      lay();
     });
   }
 
