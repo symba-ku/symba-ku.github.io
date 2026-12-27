@@ -93,6 +93,8 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 /* ── 갤러리: 카드 · 사진 격자 ── */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px;align-items:start}
 .gal.h3{grid-template-columns:repeat(3,1fr)}/* 홈의 최신 3개 */
+.gal.gl{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:20px}/* 갤러리 목록: 넓은 창에서 세 칸 */
+.gal.gl b{font-size:20px;margin-top:14px}.gal.gl small{font-size:14px}
 .gal img{display:block;width:100%;height:auto;border-radius:16px;outline:1px solid var(--line);outline-offset:-1px}
 /* 카드 표지는 4:3 으로 자르고(세로로 긴 사진 .tall 은 통째로), 게시물(.post) 안의 사진은 원래 비율 그대로 */
 .gal:not(.post) img{aspect-ratio:4/3;object-fit:cover}.gal img.tall{object-fit:contain;background:var(--bg)}
