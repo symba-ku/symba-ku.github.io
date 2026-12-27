@@ -173,9 +173,10 @@ window.symba = (function () {
   }
 
   // ── 갤러리 글의 source: 사진 격자(#gal) · 갤러리 카드(.gc) ────
-  // 갤러리: 글의 source 에 적은 Drive 폴더(…/folders/ID) 안의 사진을 이름 순서로 읽음. 첫 사진이 표지
+  // 갤러리: 글의 source 에 적은 Drive 폴더 안의 사진을 이름 순서로 읽음. 첫 사진이 표지
+  // 폴더 링크는 두 꼴: 브라우저의 …/folders/ID, 컴퓨터용 Drive 의 '링크 복사'가 주는 …/open?id=ID
   function folderId(s) {
-    const m = /\/folders\/([\w-]+)/.exec(s || '');
+    const m = /(?:\/folders\/|[?&]id=)([\w-]+)/.exec(s || '');
     return m && m[1];
   }
   // 지난번에 받은 목록이 있으면 먼저 그리고, 새로 받은 것이 다르면 다시 그림. 못 받으면 지난번 것 그대로
