@@ -27,6 +27,8 @@ nav img{display:block}
 .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 32px;font-weight:400}
 .links a:hover,.links a[aria-current]{text-decoration:underline;text-underline-offset:6px}
 .th{all:unset;display:grid;place-items:center;width:34px;height:34px;margin:-6px -8px -6px -14px;border-radius:99px;cursor:pointer}.th:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.th:focus-visible{outline:2px solid var(--red)}
+/* 밝은 화면에서는 달, 어두운 화면에서는 해 (개인 홈페이지와 같은 그림) */
+.th{transition:transform .4s cubic-bezier(.4,0,.2,1)}.th:hover{transform:rotate(15deg)}.th .sun,.dark .th .moon{display:none}.dark .th .sun{display:inline}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:40px 12px 0;font-size:15px;color:var(--muted)}
 /* 로고는 밝은 바탕용(.lt)과 어두운 바탕용(.dk) 공식 파일을 둘 다 넣고 화면에 맞는 쪽만 보임 */
 img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
