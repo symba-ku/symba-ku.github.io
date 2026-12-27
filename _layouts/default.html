@@ -1,6 +1,6 @@
 {%- assign t = site.data.t -%}
 {%- assign m = site.data.modules -%}
-{%- comment %} k = 주소의 첫 마디(publications, seminars, gallery, blog). 폴더 이름(_blog …), 문구(_data/t.yml), 켜고 끄기(_data/modules.yml)가 모두 같은 이름을 씀.
+{%- comment %} k = 주소의 첫 마디(members, publications, seminars, gallery, blog). 폴더 이름(_blog …), 문구(_data/t.yml), 켜고 끄기(_data/modules.yml)가 모두 같은 이름을 씀.
   꺼 둔 칸의 페이지는 내용을 그리지 않고 홈으로 돌려보냄 {% endcomment -%}
 {%- assign k = page.url | split: '/' -%}{%- assign k = k[1] -%}
 {%- assign off = false -%}{%- if k and m[k] == false %}{% assign off = true %}{% endif -%}
@@ -40,13 +40,10 @@
   </a>
   <div class="links">
     <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>{{ t.home_label }}</a>
-    {%- assign kinds = 'publications,seminars,gallery,blog' | split: ',' %}
+    {%- assign kinds = 'members,publications,seminars,gallery,blog' | split: ',' %}
     {%- for x in kinds %}{% if m[x] %}
     <a href="{{ x | prepend: '/' | append: '/' | relative_url }}"{% if x == k %} aria-current="page"{% endif %}>{{ t[x] }}</a>
     {%- endif %}{% endfor %}
-    {%- if m.people %}
-    <a href="{{ '/#people' | relative_url }}">{{ t.people }}</a>
-    {%- endif %}
     {%- if m.join %}
     <a href="{{ '/#join' | relative_url }}">{{ t.join_cap }}</a>
     {%- endif %}

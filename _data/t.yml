@@ -1,4 +1,4 @@
-# 화면 문구 (영어 한 가지). publications · seminars · gallery · blog 는 메뉴와 글의 뒤로 가기에 쓰는 이름이고, 주소(/publications/ …)와 같은 낱말
+# 화면 문구 (영어 한 가지). members · publications · seminars · gallery · blog 는 메뉴와 글의 뒤로 가기에 쓰는 이름이고, 주소(/publications/ …)와 같은 낱말
 home_label: Home
 co: {n: "N papers together", more: "and N more"}
 research_cap: Research
@@ -6,7 +6,12 @@ publications: Publications
 recent: Recent publications
 all: All publications
 equal: "* Equal contribution"
-people: People
+members: Members
+groups:  # 구성원 페이지의 구역. 이 순서로 나오고, key 는 노트의 group 에 적는 값. 사람이 없는 구역은 안 보임
+  - {key: pi, label: Principal Investigator}
+  - {key: grad, label: Graduate Students}
+  - {key: intern, label: Undergraduate Interns}
+  - {key: alumni, label: Alumni}
 news: News
 seminars: Seminars
 gallery: Gallery

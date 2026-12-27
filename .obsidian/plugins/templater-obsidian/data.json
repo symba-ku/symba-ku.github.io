@@ -21,6 +21,10 @@
     {
       "folder": "_seminars",
       "template": "_templates/seminar.md"
+    },
+    {
+      "folder": "_members",
+      "template": "_templates/member.md"
     }
   ],
   "file_templates": [],

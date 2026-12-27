@@ -1,0 +1,34 @@
+---
+layout: default
+title: Members
+---
+{%- comment %} 구성원: _members/ 의 노트 한 장이 한 사람. 구역과 순서는 _data/t.yml 의 groups, 구역 안에서는 들어온 해(since) 순.
+  사진(photo)은 세미나 카드의 thumbnail 과 같은 방식으로 읽음 (assets/site.js 의 thumbs) {% endcomment -%}
+{%- assign t = site.data.t -%}
+<div class="g">
+  <div class="s12 ftop"><h1 class="h">{{ page.title }}</h1></div>
+  {%- for g in t.groups %}
+  {%- assign ps = site.members | where: 'group', g.key | sort: 'since', 'last' %}
+  {%- if ps.size > 0 %}
+  <section class="t s12">
+    <p class="cap">{{ g.label }}</p>
+    <div class="mem{% if g.key == 'pi' %} one{% endif %}">
+      {%- for p in ps %}
+      <div class="mc">
+        <span class="mp"><img src="{{ '/assets/logo/symba-symbol-tight.svg' | relative_url }}" alt="">{% if p.photo %}<span class="fthumb" data-src="{{ p.photo | escape }}"></span>{% endif %}</span>
+        <div>
+          <b>{{ p.name | default: p.title | escape }}</b>{% if p.name_ko %} <small>{{ p.name_ko | escape }}</small>{% endif %}
+          <p class="mr">{{ p.role | escape }}{% if p.role and p.since %} · {% endif %}{% if p.since %}since {{ p.since | escape }}{% endif %}{% if p.now %} → {{ p.now | escape }}{% endif %}</p>
+          {%- if p.interests %}<p class="mi">{{ p.interests | escape }}</p>{% endif %}
+          {%- assign bio = p.content | strip %}{% if bio != '' %}<div class="mb">{{ p.content }}</div>{% endif %}
+          {%- capture links %}{% if p.homepage %}<a href="{{ p.homepage | escape }}">Homepage</a>{% endif %}{% if p.scholar %}<a href="{{ p.scholar | escape }}">Scholar</a>{% endif %}{% if p.github %}<a href="{{ p.github | escape }}">GitHub</a>{% endif %}{% if p.email %}<a href="mailto:{{ p.email | escape }}">Email</a>{% endif %}{% endcapture %}
+          {%- if links != '' %}<p class="ml">{{ links }}</p>{% endif %}
+        </div>
+      </div>
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+</div>
+{% include postjs.html %}

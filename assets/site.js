@@ -508,7 +508,7 @@ window.symba = (function () {
     document.querySelectorAll('.md').forEach((md) => obsidian(md, posts, files));
     thumbs(files);
   };
-  // 목록 카드의 그림(글의 thumbnail 속성): 유튜브 주소는 영상 그림, Drive 파일 주소는 첫 쪽 그림, 그 밖에는 그림 주소나 저장소의 그림 파일 이름.
+  // 목록 카드의 그림(글의 thumbnail 속성)과 구성원 사진(photo 속성): 유튜브 주소는 영상 그림, Drive 파일 주소는 첫 쪽 그림, 그 밖에는 그림 주소나 저장소의 그림 파일 이름.
   // 못 읽는 주소면 자리를 없앰
   function thumbs(files) {
     document.querySelectorAll('.fthumb').forEach((a) => {

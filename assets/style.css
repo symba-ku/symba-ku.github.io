@@ -89,9 +89,19 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .yr h2{font-size:22px;margin-top:30px}.yr:first-of-type h2{margin-top:0}/* 논문 페이지의 연도 묶음 */
 .venue{width:150px;flex:none;font-size:13px;letter-spacing:.06em;font-weight:500;text-transform:uppercase}
 
-/* ── 구성원 ── */
-.pi{display:flex;gap:20px;align-items:flex-start;margin-top:26px}.pi h2{margin:0 0 6px}.pi p{margin-bottom:8px}
-.av{width:72px;height:72px;border-radius:50%;background:#1D252D;display:grid;place-items:center;flex:none}.av img{width:52px}
+/* ── 구성원 (members/index.html) ── 사진 카드 격자. 지도교수 구역(.one)은 사진 옆에 글 */
+.mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:32px 20px;margin-top:16px}
+/* 사진 칸: 흐린 심벌이 깔려 있고 사진이 그 위를 덮음. 사진이 없거나 못 읽으면 심벌이 보임 */
+.mp{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:16px;overflow:hidden;margin-bottom:14px;background:var(--bg)}
+/* 테두리는 사진 위에 그림 (밝은 사진도 가장자리가 보이게) */
+.mp::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid var(--line);pointer-events:none}
+.mp>img{width:45%;opacity:.3}.dark .mp>img{filter:invert(1)}
+.mp .fthumb img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;margin:0;background:var(--bg)}
+.mc b{font-size:20px;font-weight:500}.mc small{font-size:14px;color:var(--muted);margin-left:4px}
+.t .mr{font-size:15px;margin-top:2px}.t .mi{font-size:15px;color:var(--muted);margin-top:6px}
+.mb{margin-top:10px;line-height:1.6;max-width:44em}
+.t .ml{font-size:14px;margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 14px}.ml a{text-decoration:underline;text-underline-offset:3px}
+.mem.one{display:block}.one .mc{display:flex;gap:28px;align-items:flex-start}.one .mp{width:220px;flex:none;margin:0}.one b{font-size:28px}
 
 /* ── 갤러리: 카드 · 사진 격자 ── */
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px;align-items:start}
@@ -207,4 +217,6 @@ div.yt iframe{display:block;width:100%;height:100%;border:0;border-radius:16px;b
 @media(max-width:600px){
   .gal.h3{grid-template-columns:1fr}
   .gal.post{--cols:2;gap:8px}
+  .mem{grid-template-columns:repeat(2,1fr);gap:24px 12px}
+  .one .mc{display:block}.one .mp{width:100%;margin-bottom:14px}
 }

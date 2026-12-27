@@ -34,24 +34,10 @@ layout: default
   {%- endif %}
 
   {%- if m.publications %}
-  <section class="t {% if m.people %}s7{% else %}s12{% endif %}" id="publications">
+  <section class="t s12" id="publications">
     <p class="cap">{{ t.recent }}</p>
     {% include pubs.html limit=4 %}
     <a class="btn" href="{{ '/publications/' | relative_url }}">{{ t.all }} →</a>
-  </section>
-  {%- endif %}
-
-  {%- if m.people %}
-  <section class="t wht {% if m.publications %}s5{% else %}s12{% endif %}" id="people">
-    <p class="cap">{{ t.people }}</p>
-    {%- for p in site.data.people %}
-    <div class="pi">
-      <span class="av"><img src="{{ '/assets/logo/symba-symbol-on-dark.svg' | relative_url }}" alt=""></span>
-      <div><h2>{{ p.name }}</h2>
-      <p>{{ p.role }}</p>
-      {%- if p.url %}<p><a class="u" href="{{ p.url }}">{{ p.url | remove: 'https://' }}</a></p>{% endif %}</div>
-    </div>
-    {%- endfor %}
   </section>
   {%- endif %}
 

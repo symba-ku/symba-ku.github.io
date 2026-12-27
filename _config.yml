@@ -10,6 +10,7 @@ collections:
   blog: {output: true, permalink: "/blog/:title/"}
   gallery: {output: true, permalink: "/gallery/:title/"}
   seminars: {output: true, permalink: "/seminars/:title/"}
+  members: {output: false}  # 구성원: _members/ 의 노트 한 장이 한 사람. 개인 페이지는 만들지 않고 /members/ 한 페이지에 모아 보여 줌
 # 글의 기본값. 영어로 쓴 글은 글 머리에 lang: en. published 를 빈칸으로 두면 true 로 봄 (빈칸이면 목록에는 뜨는데 글 페이지가 안 만들어져서)
 # date 가 없거나 빈칸이면 2000-01-01 로 봄 (빈칸 date 하나가 사이트 전체 빌드를 멈추지 않게. 목록 맨 아래에 그 날짜로 떠서 눈에 띔)
 defaults:
