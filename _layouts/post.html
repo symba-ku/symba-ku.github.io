@@ -16,7 +16,7 @@ layout: default
       {%- endif %}
 {%- endcapture -%}
 {%- assign text = text | strip -%}
-{%- comment %} 뒤로 가기는 카드 밖에: 위에 하나, 사진 격자가 있는 긴 글은 아래에도 하나 {% endcomment -%}
+{%- comment %} 뒤로 가기는 카드 밖에: 위와 아래에 하나씩 {% endcomment -%}
 <div class="g"><a class="cap s12 out" href="{{ back }}">← {{ t[k] }}</a><article class="t s12">
   {%- if k == 'gallery' %}
   {%- comment %} 갤러리 글은 사진이 먼저 보이게 머리를 짧게: 날짜, 큰 제목, 칩, 글 {% endcomment %}
@@ -55,4 +55,4 @@ layout: default
   <script src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"></script>
   <div class="gal post" id="gal" data-src="{{ page.source | escape }}" data-title="{{ page.title | escape }}"></div>
   {%- endif %}
-</article>{% if page.source contains '/folders/' %}<a class="cap s12 out" href="{{ back }}">← {{ t[k] }}</a>{% endif %}</div>
+</article><a class="cap s12 out" href="{{ back }}">← {{ t[k] }}</a></div>
