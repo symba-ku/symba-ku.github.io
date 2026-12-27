@@ -1,5 +1,5 @@
 ---
-title: 굿즈 디자인
+title: Pick your symba goods!
 date: 2026-12-24
 tags:
   - symba
