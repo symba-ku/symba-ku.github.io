@@ -110,7 +110,7 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .one .side{position:static;margin-bottom:0}
 .one .side>:last-child{margin-bottom:0}
 .one .meta{display:flex;flex-wrap:wrap;gap:14px 48px}/* 글 화면의 정보도 가로로 */
-.side h1.h{font-size:clamp(30px,3.2vw,44px);line-height:1.1;margin:14px 0 28px}
+.side h1.h{font-size:clamp(30px,3.2vw,44px);line-height:1.1;margin:0 0 28px}
 .meta{display:grid;gap:20px}
 .meta dt{font-size:11px;margin-bottom:6px}
 .meta dd{margin:0;font-size:16px;font-weight:400}
@@ -137,6 +137,7 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 
 /* ── 펼친 글 목록 (블로그 · 세미나, _includes/feed.html). 뼈대는 글 화면과 같음 ── */
 .ftop{padding:18px 12px 0}
+.out{padding:0 12px;justify-self:start}/* 카드 밖의 뒤로 가기 */
 .ftop h1.h{margin-bottom:6px}
 .side h2{font-size:clamp(24px,2.3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:8px 0 14px}
 .side h2 a:hover{text-decoration:underline;text-underline-offset:4px}
