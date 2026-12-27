@@ -102,8 +102,9 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 
 /* ── 글 화면 (블로그 · 갤러리 · 세미나 공통, _layouts/post.html) ── */
 /* 뼈대: 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 본문 한 줄은 720px 까지 */
-.split{display:grid;grid-template-columns:minmax(260px,400px) minmax(0,720px);gap:0 clamp(40px,6vw,96px)}
+.split{display:grid;grid-template-columns:minmax(260px,min(520px,38%)) minmax(0,720px);gap:0 clamp(40px,6vw,96px)}
 .side{align-self:start;position:sticky;top:104px}
+.side h1,.side h2{text-wrap:balance}/* 제목이 두 줄이 되면 줄 길이를 비슷하게 */
 /* 오른쪽에 놓을 것이 없는 글: 한 칸으로 펴서 제목이 폭을 다 씀 */
 .one{grid-template-columns:minmax(0,1fr)}
 .one .side{position:static;margin-bottom:0}
