@@ -37,6 +37,7 @@ window.symba = (function () {
   // Drive 파일의 미리보기 그림 ("링크가 있는 모든 사용자" 공개여야 보임)
   const thumb = (id, w) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w;
   const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
+  const https = (u) => /^https:\/\//.test(u); // 시트에서 온 링크는 https 주소만 씀
 
   // ── 상단 메뉴 ─────────────────────────────────────────────────────────
   function nav() {
@@ -69,9 +70,9 @@ window.symba = (function () {
     }
     l.addEventListener('scroll', fade, { passive: true });
     addEventListener('resize', fade);
-    addEventListener('load', fade);
     fade();
     addEventListener('load', () => {
+      fade();
       // 글꼴이 늦게 와 어긋난 #자리 를 다시 맞춤
       const e = document.getElementById(location.hash.slice(1));
       if (e && scrollY > 0) e.scrollIntoView();
@@ -126,7 +127,7 @@ window.symba = (function () {
       });
     // Drive·Docs 링크와 유튜브 링크는 새 창 대신 이 페이지 안의 창에서 엶
     function link(a, url) {
-      if (!/^https:\/\//.test(url)) return;
+      if (!https(url)) return;
       a.href = url;
       a.target = '_blank';
       a.rel = 'noopener';
@@ -160,7 +161,7 @@ window.symba = (function () {
           rows.forEach((i) => {
             const li = el('li');
             const d = el('div');
-            const a = el(/^https:\/\//.test(i.u) ? 'a' : 'span', i.t); // 링크가 없는 줄은 글자만 (올려도 밑줄이 생기지 않게)
+            const a = el(https(i.u) ? 'a' : 'span', i.t); // 링크가 없는 줄은 글자만 (올려도 밑줄이 생기지 않게)
             link(a, i.u);
             d.append(a);
             li.append(el('span', i.d, 'venue'), d);
@@ -268,7 +269,7 @@ window.symba = (function () {
         a.href = thumb(f.id, 2000);
         a.setAttribute('aria-label', grid.dataset.title + ' ' + (n + 1) + ' / ' + imgs.length);
         a.onclick = (e) => {
-          if (!window.PhotoSwipe) return; // 도구를 못 받았으면 큰 사진 주소로 그냥 감
+          if (!window.PhotoSwipe || e.metaKey || e.ctrlKey) return; // 도구를 못 받았거나 새 탭으로 열 때는 큰 사진 주소로 그냥 감
           e.preventDefault();
           zoom(n);
         };
@@ -403,7 +404,7 @@ window.symba = (function () {
       const li = el('li');
       const d = el('div');
       const a = el('a', p.t);
-      if (/^https:\/\//.test(p.u)) a.href = p.u;
+      if (https(p.u)) a.href = p.u;
       d.append(a);
       if (p.n) d.append(' · ', p.aw ? el('b', p.n) : el('span', p.n, 'kind'));
       if (full) {
@@ -419,25 +420,25 @@ window.symba = (function () {
       n.textContent.replace(/\s+/g, '') +
       [].map.call(n.querySelectorAll('a'), (a) => a.getAttribute('href')).join() +
       n.querySelectorAll('.co').length;
+    const cell = (r, i) => (r.c[i] && r.c[i].v != null ? String(r.c[i].v).trim() : ''); // 시트 한 칸의 글자
     // 공저자 탭을 못 읽어도 논문 목록은 그대로 그림 (이름이 글자로만 보임)
     Promise.all([sheet('publications'), sheet('coauthors').catch(() => ({ cols: [], rows: [] }))])
       .then(([pubTab, coTab]) => {
         // 없는 탭을 부르면 구글이 첫 탭을 돌려주므로 머리글이 ID 인지 확인
         if ((coTab.cols[0] || {}).label == 'ID')
           coTab.rows.forEach((r) => {
-            const g = (i) => (r.c[i] && r.c[i].v != null ? String(r.c[i].v).trim() : '');
+            const g = (i) => cell(r, i);
             const u = [
               [g(5), 'Homepage'],
               [g(6), 'Google Scholar'],
               [g(7), 'ORCID'],
-            ].filter((l) => /^https:\/\//.test(l[0]))[0];
+            ].filter((l) => https(l[0]))[0];
             if (g(0) && g(8).toUpperCase() == 'TRUE') people[g(0)] = { n: g(2) || g(1), k: g(3), af: g(4), u: u && u[0], ul: u && u[1] };
           });
         // 칸 순서: 연도, 종류, 세부 구분, 제목, 저자, 학회 약칭, 학회 정식 명칭, 수상, 링크, 랩 홈페이지, 개인 홈페이지, 저자 ID
         papers = pubTab.rows
           .map((r) => {
-            const c = r.c;
-            const g = (i) => (c[i] && c[i].v != null ? String(c[i].v) : '');
+            const g = (i) => cell(r, i);
             const sub = g(2);
             return {
               ids: g(11)
@@ -451,7 +452,7 @@ window.symba = (function () {
               a: g(4),
               v: g(5),
               u: g(8),
-              lab: !!c[9] && String(c[9].v).toUpperCase() == 'TRUE',
+              lab: g(9).toUpperCase() == 'TRUE',
             };
           })
           .filter((p) => p.lab && p.t && /^\d{4}$/.test(p.y));
@@ -466,11 +467,7 @@ window.symba = (function () {
               .slice(0, limit)
               .forEach((p) => f.append(row(p)));
           else {
-            const years = [];
-            papers.forEach((p) => {
-              if (years.indexOf(p.y) < 0) years.push(p.y);
-            });
-            years
+            [...new Set(papers.map((p) => p.y))]
               .sort()
               .reverse()
               .forEach((y) => {

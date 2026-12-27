@@ -15,13 +15,13 @@
 <div><dt class="cap">{{ t.time }}</dt><dd>{{ time }}</dd></div>
 {%- endif %}
 {%- if p.place %}
-<div><dt class="cap">{{ t.place }}</dt><dd>{{ p.place }}</dd></div>
+<div><dt class="cap">{{ t.place }}</dt><dd>{{ p.place | escape }}</dd></div>
 {%- endif %}
 {%- if p.speaker or p.affiliation %}
-<div><dt class="cap">{{ t.speaker }}</dt><dd>{{ p.speaker | join: ', ' }}{% if p.affiliation %}<small>{{ p.affiliation }}</small>{% endif %}</dd></div>
+<div><dt class="cap">{{ t.speaker }}</dt><dd>{{ p.speaker | join: ', ' | escape }}{% if p.affiliation %}<small>{{ p.affiliation | escape }}</small>{% endif %}</dd></div>
 {%- endif %}
 {%- if p.paper or p.paper_link %}
 <div><dt class="cap">{{ t.paper }}</dt><dd>
-  {%- if p.paper_link %}<a class="u" href="{{ p.paper_link | escape }}" target="_blank" rel="noopener">{{ p.paper | default: p.paper_link }} ↗</a>{% else %}{{ p.paper }}{% endif -%}
+  {%- if p.paper_link %}<a class="u" href="{{ p.paper_link | escape }}" target="_blank" rel="noopener">{{ p.paper | default: p.paper_link | escape }} ↗</a>{% else %}{{ p.paper | escape }}{% endif -%}
 </dd></div>
 {%- endif %}

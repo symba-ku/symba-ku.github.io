@@ -2,7 +2,7 @@
 {%- assign posts = site[include.kind] | sort: 'date', 'last' | reverse -%}
 <ul class="pubs">
   {%- for p in posts limit: include.limit %}
-  <li><span class="venue">{{ p.date | default: site.time | date: '%Y-%m-%d' }}</span>
-    <div><a href="{{ p.url | relative_url }}">{{ p.title }}</a>{% if p.speaker %}<small>{{ p.speaker | join: ', ' }}</small>{% endif %}</div></li>
+  <li><span class="venue">{{ p.date | date: '%Y-%m-%d' }}</span>
+    <div><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a>{% if p.speaker %}<small>{{ p.speaker | join: ', ' | escape }}</small>{% endif %}</div></li>
   {%- endfor %}
 </ul>

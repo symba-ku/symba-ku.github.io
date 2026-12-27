@@ -26,9 +26,9 @@ nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap
 nav img{display:block}
 .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 32px;font-weight:400;margin-left:auto}
 .links a:hover,.links a[aria-current]{text-decoration:underline;text-underline-offset:6px}
-.th{all:unset;display:grid;place-items:center;width:34px;height:34px;margin:-6px -8px -6px -6px;border-radius:99px;cursor:pointer}.th:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.th:focus-visible{outline:2px solid var(--red)}
+.th{all:unset;display:grid;place-items:center;width:34px;height:34px;margin:-6px -8px -6px -6px;border-radius:99px;cursor:pointer;transition:transform .4s cubic-bezier(.4,0,.2,1)}.th:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);transform:rotate(15deg)}.th:focus-visible{outline:2px solid var(--red)}
 /* 밝은 화면에서는 달, 어두운 화면에서는 해 (개인 홈페이지와 같은 그림) */
-.th{transition:transform .4s cubic-bezier(.4,0,.2,1)}.th:hover{transform:rotate(15deg)}.th .sun,.dark .th .moon{display:none}.dark .th .sun{display:inline}
+.th .sun,.dark .th .moon{display:none}.dark .th .sun{display:inline}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:40px 12px 0;font-size:15px;color:var(--muted)}
 /* 로고는 밝은 바탕용(.lt)과 어두운 바탕용(.dk) 공식 파일을 둘 다 넣고 화면에 맞는 쪽만 보임 */
 img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
@@ -84,9 +84,9 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .cocard{position:fixed;z-index:20;width:min(340px,calc(100vw - 16px));padding:16px 18px;border-radius:16px;background:var(--wht);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.16);font-size:14px;font-weight:400;line-height:1.45;pointer-events:none;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .cocard.tap{pointer-events:auto}
 .cocard>b{display:block;font-size:17px;font-weight:600}.cocard .af{display:block;color:var(--muted)}.cocard .cap{display:block;font-size:11px;margin:12px 0 4px}
-.cocard ul{list-style:none;padding:0;margin:0}.cocard li{padding:5px 0;border-top:1px solid var(--line)}.cocard li i{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;font-weight:500;text-transform:uppercase;color:var(--muted)}
+.cocard ul{list-style:none;padding:0}.cocard li{padding:5px 0;border-top:1px solid var(--line)}.cocard li i{display:block;font-style:normal;font-size:11px;letter-spacing:.06em;font-weight:500;text-transform:uppercase;color:var(--muted)}
 .cocard>a{display:inline-block;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
-.yr h2{font-size:22px;font-weight:500;margin-top:30px}.yr:first-of-type h2{margin-top:0}/* 논문 페이지의 연도 묶음 */
+.yr h2{font-size:22px;margin-top:30px}.yr:first-of-type h2{margin-top:0}/* 논문 페이지의 연도 묶음 */
 .venue{width:150px;flex:none;font-size:13px;letter-spacing:.06em;font-weight:500;text-transform:uppercase}
 
 /* ── 구성원 ── */
@@ -118,17 +118,16 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .side h1.h{font-size:clamp(30px,3.2vw,44px);line-height:1.1;margin:0 0 28px}
 .meta{display:grid;gap:20px}
 .meta dt{font-size:11px;margin-bottom:6px}
-.meta dd{margin:0;font-size:16px;font-weight:400}
+.meta dd{font-size:16px;font-weight:400}
 .meta dd small{display:block;font-size:14px;font-weight:300;color:var(--muted)}/* 발표자 소속 */
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:13px;font-weight:400;line-height:1;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted)}
 /* 갤러리 글의 머리: 날짜 한 줄, 큰 제목 아래에 칩, 글은 900px 까지 */
-.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:6px}
+.hrow{display:flex;margin-bottom:6px}
 .hrow~.tags{margin:-8px 0 28px}
-.hrow~.md{max-width:900px}
-.md{margin-bottom:22px}
+.hrow~.md{max-width:900px;margin-bottom:22px}/* 글과 그 아래 사진 격자 사이 */
 .md>:first-child{margin-top:0}
-.body>.md,.md>:last-child{margin-bottom:0}/* 카드의 아래 여백이 위와 같게 */
+.md>:last-child{margin-bottom:0}/* 카드의 아래 여백이 위와 같게 */
 .md p,.md ul,.md ol{margin:0 0 14px;font-size:17px;line-height:1.7}
 .md ul,.md ol{padding-left:22px}
 .md a{text-decoration:underline;text-underline-offset:3px}
@@ -157,12 +156,12 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .body>.meta{display:flex;flex-wrap:wrap;gap:14px 48px;margin-bottom:22px}
 .body>.meta:last-child{margin-bottom:0}
 /* 본문 미리 보기: 이 높이를 넘으면 끝을 흐림(.cut 은 site.js 의 feed 가 붙임) */
-.clip{max-height:270px;overflow:hidden;margin-bottom:0}
+.clip{max-height:270px;overflow:hidden}
 .clip.cut{-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .more{display:inline-block;margin-top:14px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .fthumb img{display:block;width:min(360px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:16px}
-.fthumb:last-child img,.desc{margin-bottom:0}
-.desc{margin-top:0;max-width:720px;font-size:17px;line-height:1.7}
+.fthumb:last-child img{margin-bottom:0}
+.desc{max-width:720px;line-height:1.7}
 
 /* ── 미리보기 창: Drive 문서를 iframe 으로 띄움 (사진 크게 보기는 PhotoSwipe) ── */
 #dv{width:min(1000px,92vw);height:82vh;margin:auto;padding:0;border:0;border-radius:20px;overflow:hidden;outline:0}#dv::backdrop{background:rgba(8,11,14,.78)}#dv iframe{width:100%;height:100%;border:0}
@@ -170,7 +169,7 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 /* 닫기 버튼은 창 밖, 화면 오른쪽 위 (Drive 미리보기의 단추를 가리지 않게). 창이 열린 동안 뒤 화면은 굴러가지 않음 */
 #dv .x{all:unset;position:fixed;top:14px;right:14px;width:40px;height:40px;border-radius:99px;display:grid;place-items:center;font-size:26px;line-height:1;color:#fff;background:rgba(255,255,255,.16);cursor:pointer}#dv .x:hover{background:rgba(255,255,255,.3)}#dv .x:focus-visible{outline:2px solid #fff}
 html:has(#dv[open]){overflow:hidden}
-/* 글 속 영상·세미나 자료 칸: 유튜브(.yt)는 16:9, 문서(.doc)는 첫 쪽 그림 */
+/* 글 속 영상 칸: 16:9 */
 div.yt{aspect-ratio:16/9;margin:0 0 14px;max-width:960px}
 div.yt iframe{display:block;width:100%;height:100%;border:0;border-radius:16px;background:var(--line)}
 .pswp__img{border-radius:16px}/* PhotoSwipe 사진 모서리 (갤러리 격자와 같은 값) */

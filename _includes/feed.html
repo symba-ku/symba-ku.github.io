@@ -27,10 +27,10 @@
 {%- assign right = right | strip %}
 <article class="t s12 split{% if right == '' %} one{% endif %}">
   <header class="side">
-    <span class="cap">{{ p.date | default: site.time | date: '%Y-%m-%d' }}</span>
-    <h2><a href="{{ url }}">{{ p.title }}</a></h2>
+    <span class="cap">{{ p.date | date: '%Y-%m-%d' }}</span>
+    <h2><a href="{{ url }}">{{ p.title | escape }}</a></h2>
     {%- if p.tags.size > 0 %}
-    <p class="tags">{% for g in p.tags %}<span>{{ g }}</span>{% endfor %}</p>
+    <p class="tags">{% for g in p.tags %}<span>{{ g | escape }}</span>{% endfor %}</p>
     {%- endif %}
   </header>
   {%- if right != '' %}
