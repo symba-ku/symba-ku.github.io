@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>running</title>
+<!-- 본문 문법 변환(assets/site.js 의 obsidian) 시험. site.js 의 그 부분을 고친 뒤 돌려 봄.
+     브라우저로 이 파일을 열면 맨 위에 PASS 또는 FAIL: (깨진 항목) 이 나옴. 터미널에서는:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --dump-dom "file://$PWD/_test/obsidian.html" | grep -o '<title>[A-Z][^<]*'
+     아래 .md 안은 Jekyll(kramdown)이 실제로 만든 HTML 그대로. 폴더 이름이 _ 로 시작해 사이트에는 올라가지 않음 -->
+<script>SITE = { root: '/', co: {} }</script>
+<script src="../assets/site.js"></script>
+<pre id="out"></pre>
+<div class="md" id="a">
+<p>A %%simple memo%% B</p>
+
+<p>C %%memo with <strong>bold</strong> and <a href="https://example.com">link</a>%% D</p>
+
+<p>E %%start of long memo</p>
+
+<p>second paragraph of memo%% F</p>
+
+<p>%%memo only paragraph%%</p>
+
+<p>Price is $5 and then $10 later.</p>
+
+<p>Check a == b and c == d here. And ==real highlight== and ==<em>italic highlight</em>==.</p>
+
+<table>
+  <tbody>
+    <tr>
+      <td>See [[other note</td>
+      <td>the label]] and [[missing note]] and ![[pic.png</td>
+      <td>200]].</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>100 %% 7
+</code></pre></div></div>
+
+<blockquote>
+  <p>[!note] Heads up
+Callout body.</p>
+</blockquote>
+
+<p>https://youtu.be/dQw4w9WgXcQ</p>
+</div>
+<div class="md" id="b"><p>G %%never closed</p>
+
+<p>gone</p></div>
+<script>
+  symba.post({ 'other note': '/blog/other-note/' }, { 'pic.png': '/assets/blog/pic.png' });
+  const fails = [];
+  const ok = (name, cond) => cond || fails.push(name);
+  const a = document.getElementById('a');
+  const code = a.querySelector('pre').textContent;
+  const text = a.textContent.replace(code, '');
+  const ps = [...a.querySelectorAll('p')].map((p) => p.textContent);
+  const marks = [...a.querySelectorAll('mark')];
+  const link = a.querySelector('a[href="/blog/other-note/"]');
+  const img = a.querySelector('img');
+  const note = a.querySelector('blockquote.callout');
+  const video = a.querySelector('iframe');
+  ok('memo', ps[0] == 'A  B');
+  ok('memo with bold and link', ps[1] == 'C  D');
+  ok('memo across paragraphs', ps[2] == 'E ' && ps[3] == ' F');
+  ok('memo-only paragraph is removed', !/memo/.test(text) && !text.includes('%%'));
+  ok('code keeps %%', code.includes('100 %% 7'));
+  ok('dollar amounts stay text', ps[4] == 'Price is $5 and then $10 later.' && !window.MathJax);
+  ok('a == b stays text', text.includes('Check a == b and c == d here.'));
+  ok('highlight', marks.length == 2 && marks[0].textContent == 'real highlight');
+  ok('highlight around italics', marks[1] && marks[1].textContent == 'italic highlight' && !!marks[1].querySelector('em'));
+  ok('line with | is not a table', !a.querySelector('table') && !text.includes('[['));
+  ok('link to another post', link && link.textContent == 'the label');
+  ok('link to a missing post is plain text', text.includes('and missing note and') && a.querySelectorAll('a').length == 1);
+  ok('image with width', img && img.getAttribute('src') == '/assets/blog/pic.png' && img.style.width == '200px');
+  ok('callout', note && note.firstElementChild.textContent == 'Heads up' && note.textContent.includes('Callout body.'));
+  ok('youtube line', video && video.src.includes('youtube-nocookie.com/embed/dQw4w9WgXcQ'));
+  ok('unclosed memo hides the rest', document.getElementById('b').textContent.trim() == 'G');
+  document.title = fails.length ? 'FAIL: ' + fails.join(' / ') : 'PASS';
+  document.getElementById('out').textContent = document.title;
+</script>
