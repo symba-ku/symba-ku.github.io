@@ -192,7 +192,7 @@ window.symba = (function () {
     }
     if (!SITE.key) return;
     const q = encodeURIComponent("'" + id + "' in parents and trashed=false");
-    fetch(DRIVE_API + '?pageSize=100&fields=files(id,mimeType,imageMediaMetadata(width,height))&orderBy=name&key=' + SITE.key + '&q=' + q)
+    fetch(DRIVE_API + '?pageSize=100&fields=files(id,mimeType,imageMediaMetadata(width,height,rotation))&orderBy=name&key=' + SITE.key + '&q=' + q)
       .then((r) => r.json())
       .then((j) => {
         if (!j.files) throw 0; // 오류 응답(키 거부 등)을 '사진 없음'으로 읽어 지난번 것을 지우지 않게
@@ -200,7 +200,8 @@ window.symba = (function () {
           .filter((f) => f.mimeType.indexOf('image/') == 0)
           .map((f) => {
             const s = f.imageMediaMetadata || {};
-            return { id: f.id, w: s.width, h: s.height };
+            // 세로로 찍은 사진(rotation 이 홀수)은 Drive 가 돌리기 전의 가로·세로를 알려 주므로 맞바꿈
+            return s.rotation % 2 ? { id: f.id, w: s.height, h: s.width } : { id: f.id, w: s.width, h: s.height };
           });
         const s = JSON.stringify(v);
         if (s != old) draw(v);
