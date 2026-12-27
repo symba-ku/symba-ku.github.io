@@ -52,7 +52,7 @@ layout: default
   {%- comment %} source 가 Drive 폴더 주소면 그 안의 사진을 카드 폭 가득 격자로 (크게 보기는 PhotoSwipe) {% endcomment %}
   {%- if page.source contains '/folders/' %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
-  <script src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"></script>
   <div class="gal post" id="gal" data-src="{{ page.source | escape }}" data-title="{{ page.title | escape }}"></div>
   {%- endif %}
 </article><a class="cap s12 out" href="{{ back }}">← {{ t[k] }}</a></div>

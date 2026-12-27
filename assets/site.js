@@ -55,10 +55,15 @@ window.symba = (function () {
       { passive: true },
     );
     // 메뉴 줄을 옆으로 밀어 둔 자리를 기억해, 다른 페이지로 가도 그 자리에서 시작함 (탭을 닫으면 잊음). 화면에 그리기 전에 맞추므로 튀지 않음
-    l.scrollLeft = +sessionStorage.getItem('nav') || 0;
+    // 저장 공간을 막아 둔 브라우저에서는 기억만 건너뜀
+    try {
+      l.scrollLeft = +sessionStorage.getItem('nav') || 0;
+    } catch (e) {}
     // 메뉴 줄이 넘칠 때, 더 있는 쪽 끝만 흐리게 (--l, --r 을 style.css 가 씀)
     function fade() {
-      sessionStorage.setItem('nav', l.scrollLeft);
+      try {
+        sessionStorage.setItem('nav', l.scrollLeft);
+      } catch (e) {}
       l.style.setProperty('--l', l.scrollLeft > 2 ? '72px' : '0px');
       l.style.setProperty('--r', l.scrollLeft + l.clientWidth < l.scrollWidth - 2 ? '72px' : '0px');
     }
@@ -212,6 +217,7 @@ window.symba = (function () {
       i.width = f.w;
       i.height = f.h;
     }
+    i.onerror = () => (i.style.visibility = 'hidden'); // 못 받으면 깨진 그림 표시 대신 빈 자리
     i.src = thumb(f.id, 800);
     return i;
   }
@@ -259,9 +265,10 @@ window.symba = (function () {
       pics = imgs;
       imgs.forEach((f, n) => {
         const a = el('a');
-        a.href = '#';
+        a.href = thumb(f.id, 2000);
         a.setAttribute('aria-label', grid.dataset.title + ' ' + (n + 1) + ' / ' + imgs.length);
         a.onclick = (e) => {
+          if (!window.PhotoSwipe) return; // 도구를 못 받았으면 큰 사진 주소로 그냥 감
           e.preventDefault();
           zoom(n);
         };
