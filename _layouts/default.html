@@ -15,9 +15,11 @@
 {%- if off %}
 <meta http-equiv="refresh" content="0;url={{ '/' | relative_url }}">
 {%- endif %}
-<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+{%- capture title %}{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title }}{% endcapture %}
+<title>{{ title }}</title>
 <meta name="description" content="{{ page.description | escape | default: t.lead }}">
-<meta property="og:title" content="{{ site.title }}">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:url" content="{{ page.url | absolute_url }}">
 <meta property="og:description" content="{{ page.description | escape | default: t.lead }}">
 <meta property="og:image" content="{{ '/assets/logo/symba-app-icon-512.png' | absolute_url }}">
 <link rel="icon" type="image/svg+xml" href="{{ '/assets/logo/favicon.svg' | relative_url }}">
@@ -48,8 +50,8 @@
     {%- if m.join %}
     <a href="{{ '/#join' | relative_url }}">{{ t.join_cap }}</a>
     {%- endif %}
-    <button class="th" aria-label="{{ t.theme }}" title="{{ t.theme }}" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></g><path class="moon" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
   </div>
+  <button class="th" aria-label="{{ t.theme }}" title="{{ t.theme }}" onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light')"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></g><path class="moon" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 </nav>
 <script>symba.nav()</script>
 <main>
