@@ -4,7 +4,7 @@
 lion: true          # 계절 사자 + symbiotic ai → symba
 research: true      # 연구 세 칸
 publications: true  # 최근 논문 칸 + 논문 페이지 (_data/publications.yml)
-members: false      # 구성원 메뉴 + 페이지 (_members/ 의 마크다운 파일, 노트 한 장이 한 사람)
+members: true       # 구성원 메뉴 + 페이지 (_members/ 의 마크다운 파일, 노트 한 장이 한 사람)
 news: true         # 소식 칸 (Google 시트 news 탭, ID는 _config.yml)
 seminars: true    # 세미나 칸 + 목록 페이지 (_seminars/ 의 마크다운 파일)
 blog: true         # 블로그 메뉴 + 목록 페이지 (_blog/ 의 마크다운 파일)
