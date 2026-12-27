@@ -20,9 +20,9 @@ Every post is one Markdown note, and the folder decides what it is:
 
 - `_blog/` → `/blog/note-name/`
 - `_gallery/` → `/gallery/note-name/`. Photos stay in Google Drive: make a folder for the post (anywhere shared as "anyone with the link", e.g. inside the gallery folder), put the photos in it, and paste the folder's link into the `source` property. Photos are shown in file-name order and the first one is the cover. Up to 100 photos per folder. A Drive folder without a note is not shown.
-- `_seminars/` → `/seminars/note-name/`. The template has `time`, `place`, `speaker`, `affiliation`, `paper` and `paper_link`: fill in what applies and leave the rest empty, only the filled ones are shown (`paper_link` turns the paper title into a link). `source` is the link to the material: a YouTube link becomes a player, a Drive or Docs link shows the first page and a button, any other link a button. Set `date` to the day of the seminar (the plugin below fills in the day the note was made; change it).
+- `_seminars/` → `/seminars/note-name/`. The template has `time`, `place`, `speaker`, `affiliation`, `paper` and `paper_link`: fill in what applies and leave the rest empty, only the filled ones are shown (`paper_link` turns the paper title into a link). `thumbnail` is the picture on the card in the list (it is not shown inside the post): a YouTube link gives the video still, a Drive file link (PDF, slides, image) its first page, or give an image address or the name of an image file in this repository. Videos and material go in the text: a YouTube or Drive link alone on a line becomes a player or a picture, as many as you like. Set `date` to the day of the seminar (the plugin below fills in the day the note was made; change it).
 
-All three use the same page (`_layouts/post.html`), so they look the same and everything below (properties, pictures, math, callouts) works in all of them. `source` works in any post: a Drive folder link adds a photo grid under the text, any other link adds the material box.
+All three use the same page (`_layouts/post.html`), so they look the same and everything below (properties, pictures, math, callouts) works in all of them. `source` (a Drive folder link) adds a photo grid under the text; `thumbnail` works in blog posts too.
 To add another kind of post: one line under `collections` and one under `defaults` in `_config.yml`, a line with the same name in `_data/modules.yml` and `_data/t.yml`, a list page (`name/index.html`), and the folder `_name/`.
 
 
@@ -37,7 +37,7 @@ Start the file with properties between two `---` lines, then write the text. In 
 - `date`: the day it was written, like `2026-12-25`. Posts are listed newest first. Left out, the day of the last site build is used. **Never leave `date:` empty or put anything but a date in it: one such post stops the whole site build.**
 - `updated`: the day it was last edited. Shown next to the date when the two differ.
 - `tags`: a list, shown under the title as chips. There are no tag pages.
-- Seminar details (`time`, `place`, `speaker`, …) and `source` (gallery, seminars): see above. Templates: `_templates/gallery.md`, `_templates/seminar.md`.
+- Seminar details (`time`, `place`, `speaker`, …) `thumbnail` (seminars, blog) and `source` (gallery): see above. Templates: `_templates/gallery.md`, `_templates/seminar.md`.
 - `description`: one line for search engines and link previews.
 - `published`: `false` keeps the post off the site. The file can still be read in this public repository.
 - `lang: en` for a post in English (the default is `ko`). Not in the template; add it when needed.

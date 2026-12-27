@@ -8,15 +8,12 @@ layout: default
 {%- assign d = page.date | default: site.time | date: '%Y-%m-%d' -%}
 {%- assign u = page.updated | date: '%Y-%m-%d' -%}
 {%- assign body = content | strip -%}
-{%- comment %} 본문과 자료 칸. Obsidian 문법은 symba.post 가 바꿈. source 가 유튜브·Drive 파일 같은 주소면 자료 칸으로 (둘 다 assets/site.js) {% endcomment -%}
+{%- comment %} 본문. Obsidian 문법은 symba.post 가 바꿈 (assets/site.js). 영상과 자료는 본문에 링크로 적음 {% endcomment -%}
 {%- capture text %}
       {%- if body != '' %}
       <div class="md">{% include md.html html=content %}</div>
       {% include postjs.html %}
       {%- endif %}
-      {%- if page.source %}{% unless page.source contains '/folders/' %}
-      <div id="sv" data-src="{{ page.source | escape }}" data-open="{{ t.sem_open }}"></div>
-      {%- endunless %}{% endif %}
 {%- endcapture -%}
 {%- assign text = text | strip -%}
 <div class="g"><article class="t s12">
@@ -32,7 +29,7 @@ layout: default
   {%- endif %}
   {{ text }}
   {%- else %}
-  {%- comment %} 블로그·세미나 글: 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 본문도 자료도 없으면 한 칸(.one). 좁은 화면에서는 위아래로 쌓임 {% endcomment %}
+  {%- comment %} 블로그·세미나 글: 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 본문이 없으면 한 칸(.one). 좁은 화면에서는 위아래로 쌓임 {% endcomment %}
   <div class="split{% if text == '' %} one{% endif %}">
     <header class="side">
       <a class="cap" href="{{ back }}">← {{ t[k] }}</a>

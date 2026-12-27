@@ -7,7 +7,7 @@ affiliation:
 paper:
 paper_link:
 tags: []
-source:
+thumbnail:
 description:
 published: true
 ---
