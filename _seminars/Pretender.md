@@ -4,7 +4,7 @@ date: 2026-12-02
 speaker: Jeongwoo
 tags:
   - higedan
-source: https://youtu.be/h8rZAMiRTTo?si=trE4-1Me88kpugcC
+thumbnail: https://youtu.be/h8rZAMiRTTo?si=trE4-1Me88kpugcC
 description:
 published: true
 updated: 2026-12-27

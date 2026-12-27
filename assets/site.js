@@ -166,36 +166,7 @@ window.symba = (function () {
     });
   }
 
-  // ── 글의 source: 자료 칸(#sv) · 사진 격자(#gal) · 갤러리 카드(.gc) ────
-  // 자료 칸: 유튜브는 영상, Drive·Docs 는 첫 쪽 그림과 버튼, 그 밖의 주소는 버튼
-  function material() {
-    const box = document.getElementById('sv');
-    if (!box) return;
-    const u = box.dataset.src;
-    const label = box.dataset.open;
-    if (!/^https:\/\//.test(u)) return;
-    const v = ytId(u);
-    if (v) return box.replaceWith(player(ytSrc(v), label));
-    const btn = el('a', label + ' ↗', 'btn');
-    btn.href = u;
-    btn.target = '_blank';
-    btn.rel = 'noopener';
-    const m = /^https:\/\/(?:drive|docs)\.google\.com\/.*\/d\/([\w-]+)/.exec(u);
-    if (!m) return box.append(btn);
-    // 구글 미리보기 창 대신 첫 쪽 그림만 보여 주고, 누르면 파일을 새 창에서 엶. 그림이 없으면 버튼만 남음
-    const a = el('a');
-    const img = el('img');
-    a.href = u;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    img.src = thumb(m[1], 1600);
-    img.alt = label;
-    img.onerror = () => a.remove();
-    a.append(img);
-    box.className = 'doc';
-    box.append(a);
-    box.after(btn);
-  }
+  // ── 갤러리 글의 source: 사진 격자(#gal) · 갤러리 카드(.gc) ────
   // 갤러리: 글의 source 에 적은 Drive 폴더(…/folders/ID) 안의 사진을 이름 순서로 읽음. 첫 사진이 표지
   function folderId(s) {
     const m = /\/folders\/([\w-]+)/.exec(s || '');
@@ -532,7 +503,32 @@ window.symba = (function () {
   // ── 글 본문: Obsidian 문법 ────────────────────────────────────────────
   // kramdown 이 모르는 것을 여기서 바꿈: ![[사진.png|폭]], [[다른 글|표시]], > [!note] 콜아웃, ==강조==, %%메모%%, ![설명|폭](…), Drive 공유 링크, 유튜브 주소
   // posts = {노트 이름 또는 제목: 주소}, files = {그림 파일 이름: 주소} (_layouts/post.html 이 넣어 줌)
-  const post = (posts, files) => document.querySelectorAll('.md').forEach((md) => obsidian(md, posts, files));
+  const post = (posts, files) => {
+    document.querySelectorAll('.md').forEach((md) => obsidian(md, posts, files));
+    thumbs(files);
+  };
+  // 목록 카드의 그림(글의 thumbnail 속성): 유튜브 주소는 영상 그림, Drive 파일 주소는 첫 쪽 그림, 그 밖에는 그림 주소나 저장소의 그림 파일 이름.
+  // 못 읽는 주소면 자리를 없앰
+  function thumbs(files) {
+    document.querySelectorAll('.fthumb').forEach((a) => {
+      const s = a.dataset.src.replace(/^!?\[\[|\]\]$/g, '').trim();
+      const v = ytId(s);
+      const d = /^https:\/\/(?:drive|docs)\.google\.com\/.*(?:\/d\/|[?&]id=)([\w-]+)/.exec(s);
+      const i = el('img');
+      i.alt = '';
+      i.onerror = () => a.remove();
+      // 세로로 긴 그림(문서 첫 쪽)은 제목이 보이게 위쪽을 보여 줌
+      i.onload = () => i.naturalHeight > i.naturalWidth && (i.style.objectPosition = 'top');
+      i.src = v
+        ? 'https://i.ytimg.com/vi/' + v + '/hqdefault.jpg'
+        : d
+          ? thumb(d[1], 800)
+          : /^https?:/.test(s)
+            ? s
+            : files[s.replace(/^.*\//, '')] || SITE.root + s.replace(/^\/+/, '');
+      a.append(i);
+    });
+  }
   function obsidian(md, posts, files) {
     // Obsidian 기본 설정은 사진을 폴더 없이 파일 이름만으로 적음. 사이트의 그림 파일을 이름으로 찾아 줌
     function byName(s) {
@@ -697,12 +693,6 @@ window.symba = (function () {
 
   // 펼친 글 목록(_includes/feed.html): 미리 보기 높이를 넘는 글만 끝을 흐리고 Read more 를 보임. 사진이 늦게 뜨면 높이가 바뀌므로 다 뜬 뒤 한 번 더 잼
   function feed() {
-    document.querySelectorAll('.fthumb').forEach((a) => {
-      const i = el('img');
-      i.src = 'https://i.ytimg.com/vi/' + ytId(a.dataset.src) + '/hqdefault.jpg';
-      i.alt = '';
-      a.append(i);
-    });
     const cut = () =>
       document.querySelectorAll('.clip').forEach((c) => {
         const over = c.scrollHeight > c.clientHeight + 4;
@@ -717,7 +707,6 @@ window.symba = (function () {
     feed();
     rotate();
     news();
-    material();
     gallery();
     pubs();
     years();
