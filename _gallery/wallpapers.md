@@ -1,7 +1,9 @@
 ---
 title: Symba Wallpapers
 date: 2026-12-25
-tags: []
+tags:
+  - lion
+  - symba
 source: https://drive.google.com/drive/folders/1CHuMmCT4HTs1JDJCYmJe9UlKZNbvBACB
 description:
 published: true
