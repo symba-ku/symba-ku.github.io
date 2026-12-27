@@ -16,11 +16,11 @@ layout: default
       {%- endif %}
 {%- endcapture -%}
 {%- assign text = text | strip -%}
-<div class="g"><article class="t s12">
+{%- comment %} 뒤로 가기는 카드 밖에: 위에 하나, 사진 격자가 있는 긴 글은 아래에도 하나 {% endcomment -%}
+<div class="g"><a class="cap s12 out" href="{{ back }}">← {{ t[k] }}</a><article class="t s12">
   {%- if k == 'gallery' %}
-  {%- comment %} 갤러리 글은 사진이 먼저 보이게 머리를 한 줄로: 뒤로 가기와 날짜, 큰 제목, 칩, 글 {% endcomment %}
+  {%- comment %} 갤러리 글은 사진이 먼저 보이게 머리를 짧게: 날짜, 큰 제목, 칩, 글 {% endcomment %}
   <div class="hrow">
-    <a class="cap" href="{{ back }}">← {{ t[k] }}</a>
     <span class="cap">{{ d }}{% if page.updated and u != '' and u != d %} · {{ t.updated }} {{ u }}{% endif %}</span>
   </div>
   <h1 class="h">{{ page.title }}</h1>
@@ -32,7 +32,6 @@ layout: default
   {%- comment %} 블로그·세미나 글: 왼쪽에 제목과 정보(긴 글에서는 따라 내려옴), 오른쪽에 본문. 본문이 없으면 한 칸(.one). 좁은 화면에서는 위아래로 쌓임 {% endcomment %}
   <div class="split{% if text == '' %} one{% endif %}">
     <header class="side">
-      <a class="cap" href="{{ back }}">← {{ t[k] }}</a>
       <h1 class="h">{{ page.title }}</h1>
       <dl class="meta">
         <div><dt class="cap">{% if k == 'seminars' %}{{ t.date }}{% else %}{{ t.published }}{% endif %}</dt><dd>{{ d }}</dd></div>
@@ -55,6 +54,5 @@ layout: default
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
   <script src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/umd/photoswipe.umd.min.js"></script>
   <div class="gal post" id="gal" data-src="{{ page.source | escape }}" data-title="{{ page.title | escape }}"></div>
-  <a class="btn" href="{{ back }}">← {{ t[k] }}</a>
   {%- endif %}
-</article></div>
+</article>{% if page.source contains '/folders/' %}<a class="cap s12 out" href="{{ back }}">← {{ t[k] }}</a>{% endif %}</div>
