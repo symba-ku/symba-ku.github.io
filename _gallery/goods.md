@@ -7,7 +7,7 @@ tags:
   - lion
 source: https://drive.google.com/drive/folders/1ESM-JCZaipDi1Uy5lwc33IK4vSHTidsk
 description:
-published: true
+published: false
 updated: 2026-12-27
 ---
 - 랩 로고를 이용한 굿즈를 제작해 보았습니다.

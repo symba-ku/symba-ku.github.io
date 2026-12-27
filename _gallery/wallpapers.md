@@ -6,7 +6,7 @@ tags:
   - symba
 source: https://drive.google.com/drive/folders/1CHuMmCT4HTs1JDJCYmJe9UlKZNbvBACB
 description:
-published: true
+published: false
 updated: 2026-12-27
 ---
 우리 연구실 마스코트 심바!
