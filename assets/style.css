@@ -99,8 +99,8 @@ img.dk,.dark img.lt{display:none}.dark img.dk{display:block}
 .gal.gl{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:20px}/* 갤러리 목록: 넓은 창에서 세 칸 */
 .gal.gl b{font-size:20px;margin-top:14px}.gal.gl small{font-size:14px}.t>.gal:first-child{margin-top:0}
 .gal img{display:block;width:100%;height:auto;border-radius:16px;outline:1px solid var(--line);outline-offset:-1px}
-/* 카드 표지는 4:3 으로 자르고(세로로 긴 사진 .tall 은 통째로), 게시물(.post) 안의 사진은 원래 비율 그대로 */
-.gal:not(.post) img{aspect-ratio:4/3;object-fit:cover}.gal img.tall{object-fit:contain;background:var(--bg)}
+/* 카드 표지는 4:3 칸을 꽉 채우게 자르고(세로 사진도), 게시물(.post) 안의 사진은 원래 비율 그대로 */
+.gal:not(.post) img{aspect-ratio:4/3;object-fit:cover}
 .gal a{cursor:zoom-in}
 /* 글 안의 사진: 폭이 같은 칸(--cols 개)에 빈틈없이 쌓음. 어느 칸에 넣을지는 site.js 의 gallery 가 정함 */
 .gal.post{display:flex;--cols:4}.gal.post>div{flex:1;min-width:0;display:grid;gap:inherit}

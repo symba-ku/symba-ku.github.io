@@ -233,10 +233,7 @@ window.symba = (function () {
       if (!id) return;
       photos(id, (imgs) => {
         if (!imgs.length) return;
-        const f = imgs[0];
-        const i = pic(f);
-        if (f.h > f.w * 1.2) i.className = 'tall'; // 세로로 긴 표지는 자르지 않고 통째로
-        a.firstElementChild.replaceWith(i);
+        a.firstElementChild.replaceWith(pic(imgs[0]));
         small.textContent = date + (imgs.length > 1 ? ' · ' + imgs.length : '');
       });
     }
