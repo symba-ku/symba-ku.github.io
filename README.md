@@ -38,7 +38,7 @@ Start the file with properties between two `---` lines, then write the text. In 
 - `updated`: the day it was last edited. Shown next to the date when the two differ.
 - `tags`: a list, shown under the title as chips. There are no tag pages.
 - Seminar details (`time`, `place`, `speaker`, …) `thumbnail` (seminars, blog) and `source` (gallery): see above. Templates: `_templates/gallery.md`, `_templates/seminar.md`.
-- `description`: one line for search engines and link previews.
+- `description`: one line for search engines and link previews. In the seminar list it is the text on the card (the list shows the thumbnail and this line, not the text of the post).
 - `published`: `false` keeps the post off the site. The file can still be read in this public repository.
 - `lang: en` for a post in English (the default is `ko`). Not in the template; add it when needed.
 
