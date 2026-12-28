@@ -1,7 +1,7 @@
 ---
 name: Member G
 name_ko:
-group: alumni
+group: grad
 role: Intern 2027
 since:
 interests:

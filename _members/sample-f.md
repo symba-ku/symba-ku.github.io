@@ -1,7 +1,7 @@
 ---
 name: Member F
 name_ko:
-group: alumni
+group: grad
 role: M.S. 2029
 since:
 interests:

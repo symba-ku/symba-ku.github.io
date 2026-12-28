@@ -1,7 +1,7 @@
 ---
 name: Member E
 name_ko:
-group: intern
+group: grad
 role: Undergraduate intern
 since: 2028
 interests:

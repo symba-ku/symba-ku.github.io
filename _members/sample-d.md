@@ -1,7 +1,7 @@
 ---
 name: Member D
 name_ko:
-group: intern
+group: grad
 role: Undergraduate intern
 since: 2027
 interests: (관심 분야 예시)
