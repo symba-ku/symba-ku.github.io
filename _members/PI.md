@@ -12,4 +12,4 @@ github:
 email: jwryu@konkuk.ac.kr
 now:
 ---
-안녕하세요, 반갑습니다.
+안녕하세요, 만나뵙게 되어 반갑습니다.
