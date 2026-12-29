@@ -1,0 +1,18 @@
+views:
+  - type: table
+    name: View
+    filters:
+      or:
+        - file.inFolder("_blog")
+        - file.inFolder("_gallery")
+        - file.inFolder("_seminars")
+    groupBy:
+      property: file.folder
+      direction: ASC
+    order:
+      - file.name
+      - published
+      - author
+      - title
+      - date
+      - updated
